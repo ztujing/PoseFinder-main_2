@@ -147,6 +147,7 @@ class ViewController: UIViewController {
     private let startCountdownDurationSeconds = 10
     private let autoStartTimeoutSeconds = 8
     private let defaultAutoStartThreshold: Float = 0.35
+    private var lastScoredStudentPose: Pose?
     
     //teacherScaledPoseプロパティを追加
     var teacherPose: Pose = Pose()
@@ -174,6 +175,7 @@ class ViewController: UIViewController {
         videoPreviewImageView.useLegacyJointRendering = UserDefaults.standard.bool(forKey: legacyJointRenderingUserDefaultsKey)
         moviePreviewImageView.useLegacyJointRendering = UserDefaults.standard.bool(forKey: legacyJointRenderingUserDefaultsKey)
         configureScoreLabelAppearance()
+        showPendingScoreLabel(subtitle: "姿勢を読み取り中")
         configureStartTriggerUI()
         loadAutoStartSettings()
         setupAndBeginCapturingVideoFrames()
@@ -560,6 +562,7 @@ extension ViewController: VideoCaptureDelegate {
             
             //座標データ？
             self.videoPreviewImageView.show(scaledPose: teacherScaledPose, studentPose: scoredStudentPose, on: currentFrame, isFrameDraw: true)
+            self.lastScoredStudentPose = scoredStudentPose
             self.updateScoreLabel(with: scoredStudentPose)
             
             self.videoCurrentFrame = nil
@@ -621,7 +624,7 @@ extension ViewController: PoseNetDelegate {
             
             //座標データ？
             videoPreviewImageView.show(scaledPose: teacherScaledPose, studentPose: scoredStudentPose, on: currentFrame, isFrameDraw: true)
-            
+            lastScoredStudentPose = scoredStudentPose
             updateScoreLabel(with: scoredStudentPose)
             
             
@@ -783,6 +786,7 @@ private extension ViewController {
         recordingState = .countdown
         hasStartedByTrigger = false
         hasAutoStartTimedOut = false
+        showPendingScoreLabel(subtitle: "開始待機中")
         remainingCountdownSeconds = startCountdownDurationSeconds
         manualStartButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.9)
         startCountdownLabel.isHidden = false
@@ -823,6 +827,11 @@ private extension ViewController {
         guard recordingState == .countdown || recordingState == .idle else { return }
         guard !hasStartedByTrigger else { return }
         hasStartedByTrigger = true
+        if let lastScoredStudentPose {
+            updateScoreLabel(with: lastScoredStudentPose)
+        } else {
+            showPendingScoreLabel(subtitle: "計測中")
+        }
         stopAutoStartMonitoring()
         startCountdownTimer?.invalidate()
         startCountdownTimer = nil
@@ -1049,6 +1058,23 @@ private extension ViewController {
         ScoreLabel.attributedText = combined
         ScoreLabel.backgroundColor = level.color.withAlphaComponent(0.28)
         ScoreLabel.layer.borderColor = level.color.withAlphaComponent(0.9).cgColor
+        layoutScoreLabel()
+    }
+
+    func showPendingScoreLabel(subtitle: String) {
+        let titleAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.monospacedDigitSystemFont(ofSize: 26, weight: .bold),
+            .foregroundColor: UIColor.white
+        ]
+        let subtitleAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 13, weight: .semibold),
+            .foregroundColor: UIColor.white.withAlphaComponent(0.95)
+        ]
+        let combined = NSMutableAttributedString(string: " --% 計測中\n", attributes: titleAttributes)
+        combined.append(NSAttributedString(string: " \(subtitle)", attributes: subtitleAttributes))
+        ScoreLabel.attributedText = combined
+        ScoreLabel.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        ScoreLabel.layer.borderColor = UIColor.white.withAlphaComponent(0.35).cgColor
         layoutScoreLabel()
     }
 }
