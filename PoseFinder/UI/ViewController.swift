@@ -24,9 +24,64 @@ extension CIImage {
         return context.createCGImage(self, from: self.extent)
     }
 }
+
+// --- Body Ratio Persistence ---
+
+private struct TeacherStudentRatioSnapshot: Codable {
+    let originToRightShoulder: Double
+    let rightShoulderToRightElbow: Double
+    let rightElbowToRightWrist: Double
+    let originToRightHip: Double
+    let rightHipToRightKnee: Double
+    let rightKneeToRightAnkle: Double
+    let midpointOfShouldersToRightEar: Double
+    let originToLeftShoulder: Double
+    let leftShoulderToLeftElbow: Double
+    let leftElbowToLeftWrist: Double
+    let originToLeftHip: Double
+    let leftHipToLeftKnee: Double
+    let leftKneeToLeftAnkle: Double
+    let midpointOfShouldersToLeftEar: Double
+}
+
+private final class TeacherStudentRatioStore {
+    private let userDefaults: UserDefaults
+    private let ratioStorageKey = "pose.teacherStudentRatio.v1"
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+    }
+
+    func load() -> TeacherStudentRatioSnapshot? {
+        guard let data = userDefaults.data(forKey: ratioStorageKey) else {
+            return nil
+        }
+        do {
+            return try JSONDecoder().decode(TeacherStudentRatioSnapshot.self, from: data)
+        } catch {
+            print("TeacherStudentRatio decode failed: \(error)")
+            return nil
+        }
+    }
+
+    func save(_ snapshot: TeacherStudentRatioSnapshot) {
+        do {
+            let data = try JSONEncoder().encode(snapshot)
+            userDefaults.set(data, forKey: ratioStorageKey)
+        } catch {
+            print("TeacherStudentRatio encode failed: \(error)")
+        }
+    }
+
+    func reset() {
+        userDefaults.removeObject(forKey: ratioStorageKey)
+    }
+}
+
 final class TeacherStudentRatio {
     // インスタンスを参照するためのプロパティ
     static let shared = TeacherStudentRatio ()
+    private let store = TeacherStudentRatioStore()
     
     // ここに変数を列挙するはじめは0を入れておいてよい。
     var originToRightShoulder = 1.0;
@@ -47,25 +102,83 @@ final class TeacherStudentRatio {
     
     // イニシャライズ
     private init() {
-        // 今回は定数を代入する。いずれは、ローカルのDBかファイルに保存しておいて読み込むようにする。
-        //      self.originToRightShoulder = 0.9042862676;
-        //      self.rightShoulderToRightElbow = 1.245541657;
-        //      self.rightElbowToRightWrist = 0.8226015546;
-        //      self.originToRightHip = 0.9789301811;
-        //      self.rightHipToRightKnee = 1.253915664;
-        //      self.rightKneeToRightAnkle = 1.247329766;
-        //      self.midpointOfShouldersToRightEar = 0.8929083536;
-        //      self.originToLeftShoulder = 0.9518434667;
-        //      self.leftShoulderToLeftElbow = 1.094948532;
-        //      self.leftElbowToLeftWrist = 1.165524656;
-        //      self.originToLeftHip = 0.9649565827;
-        //      self.leftHipToLeftKnee = 1.168294556;
-        //      self.leftKneeToLeftAnkle = 1.185906149;
-        //      self.midpointOfShouldersToLeftEar = 0.8855039207;
-        
-        
-        
+        if let snapshot = store.load() {
+            apply(snapshot)
+        }
     }
+
+    // --- Snapshot Conversion ---
+
+    private func apply(_ snapshot: TeacherStudentRatioSnapshot) {
+        originToRightShoulder = snapshot.originToRightShoulder
+        rightShoulderToRightElbow = snapshot.rightShoulderToRightElbow
+        rightElbowToRightWrist = snapshot.rightElbowToRightWrist
+        originToRightHip = snapshot.originToRightHip
+        rightHipToRightKnee = snapshot.rightHipToRightKnee
+        rightKneeToRightAnkle = snapshot.rightKneeToRightAnkle
+        midpointOfShouldersToRightEar = snapshot.midpointOfShouldersToRightEar
+        originToLeftShoulder = snapshot.originToLeftShoulder
+        leftShoulderToLeftElbow = snapshot.leftShoulderToLeftElbow
+        leftElbowToLeftWrist = snapshot.leftElbowToLeftWrist
+        originToLeftHip = snapshot.originToLeftHip
+        leftHipToLeftKnee = snapshot.leftHipToLeftKnee
+        leftKneeToLeftAnkle = snapshot.leftKneeToLeftAnkle
+        midpointOfShouldersToLeftEar = snapshot.midpointOfShouldersToLeftEar
+    }
+
+    private func snapshot() -> TeacherStudentRatioSnapshot {
+        TeacherStudentRatioSnapshot(originToRightShoulder: originToRightShoulder,
+                                    rightShoulderToRightElbow: rightShoulderToRightElbow,
+                                    rightElbowToRightWrist: rightElbowToRightWrist,
+                                    originToRightHip: originToRightHip,
+                                    rightHipToRightKnee: rightHipToRightKnee,
+                                    rightKneeToRightAnkle: rightKneeToRightAnkle,
+                                    midpointOfShouldersToRightEar: midpointOfShouldersToRightEar,
+                                    originToLeftShoulder: originToLeftShoulder,
+                                    leftShoulderToLeftElbow: leftShoulderToLeftElbow,
+                                    leftElbowToLeftWrist: leftElbowToLeftWrist,
+                                    originToLeftHip: originToLeftHip,
+                                    leftHipToLeftKnee: leftHipToLeftKnee,
+                                    leftKneeToLeftAnkle: leftKneeToLeftAnkle,
+                                    midpointOfShouldersToLeftEar: midpointOfShouldersToLeftEar)
+    }
+
+    // --- Public API ---
+
+    /// 体格補正比率を `UserDefaults` に保存する。
+    func persistCurrentValues() {
+        store.save(snapshot())
+    }
+
+    /// 永続化された比率を再読込する。失敗時は現在値を維持する。
+    func reloadPersistedValues() {
+        guard let persisted = store.load() else {
+            return
+        }
+        apply(persisted)
+    }
+
+    /// 永続化された比率を削除し、メモリ上の値を既定値へ戻す。
+    func resetToDefaults() {
+        store.reset()
+        apply(TeacherStudentRatioSnapshot(originToRightShoulder: 1.0,
+                                          rightShoulderToRightElbow: 1.0,
+                                          rightElbowToRightWrist: 1.0,
+                                          originToRightHip: 1.0,
+                                          rightHipToRightKnee: 1.0,
+                                          rightKneeToRightAnkle: 1.0,
+                                          midpointOfShouldersToRightEar: 1.0,
+                                          originToLeftShoulder: 1.0,
+                                          leftShoulderToLeftElbow: 1.0,
+                                          leftElbowToLeftWrist: 1.0,
+                                          originToLeftHip: 1.0,
+                                          leftHipToLeftKnee: 1.0,
+                                          leftKneeToLeftAnkle: 1.0,
+                                          midpointOfShouldersToLeftEar: 1.0))
+    }
+
+    /// 体格補正比率のシングルトンを返す。
+    /// - Returns: 現在の体格補正比率インスタンス。
     public static func getInstance() -> TeacherStudentRatio {
         return shared;
     }
