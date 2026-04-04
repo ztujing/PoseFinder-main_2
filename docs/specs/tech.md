@@ -1,6 +1,6 @@
 # PoseFinder: Tech（技術仕様）
 
-- **最終更新日**: 2026-03-18
+- **最終更新日**: 2026-04-03
 - **正本**: `docs/specs/*`（`docs/archive/specs/*` は参考資料）
 
 ## 1. 対象プラットフォーム / 前提
@@ -31,10 +31,12 @@
 ### 2.4 永続化
 
 - DB は使わず、アプリの `Documents/` 配下にファイル保存
+- 軽量なローカル設定値は `UserDefaults` を利用する
 - フォーマット:
   - `session.json`（メタ情報）
   - `pose.ndjson`（JSON Lines / NDJSON）
   - `video.mp4`（H.264）
+  - `pose.teacherStudentRatio.v1`（体格補正比率の JSON）
 
 ## 3. データフォーマット
 
@@ -74,6 +76,7 @@
 ## 4. 技術方針（当面）
 
 - **ファイルベース保存**を前提に、セッション構造・スキーマの安定化を優先する
+- 体格補正比率のような小さなローカル設定は `UserDefaults` に集約し、未設定や破損値では既定値へフォールバックする
 - SwiftUI への移行は段階的に行い、撮影（UIKit）との境界は `UIViewControllerRepresentable` で保つ
 - 仕様変更で挙動が変わる場合は、同一 PR で `docs/specs/*` を更新して整合性を維持する
 

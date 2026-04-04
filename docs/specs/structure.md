@@ -1,6 +1,6 @@
 # PoseFinder: Structure（構成・アーキテクチャ）
 
-- **最終更新日**: 2026-03-18
+- **最終更新日**: 2026-04-03
 - **正本**: `docs/specs/*`（`docs/archive/specs/*` は参考資料）
 
 ## 1. リポジトリ構成（要点）
@@ -26,6 +26,7 @@ Pods/                       # CocoaPods（ML Kit）
   - 例: `HomeView`, `TrainingMenuDetailView`, `SessionListView`, `SessionDetailView`
 - **UIKit（既存）**: `PoseFinder/UI/*`
   - 例: `ViewController`（撮影画面）
+  - 撮影待機UIには、開始トリガー設定と体格補正設定モーダルの入口を同居させる
 - **SwiftUI → UIKit ブリッジ**: `PoseFinder/App/Views/RecordingSessionContainerView.swift`
   - `UIViewControllerRepresentable` で Storyboard の `ViewController` を起動
   - 中断/完了は `NotificationCenter` で連携
@@ -49,6 +50,9 @@ Pods/                       # CocoaPods（ML Kit）
 - Recorder: `PoseFinder/Utils/RecordingSessionManager.swift`
   - 録画（`video.mp4`）と Pose（`pose.ndjson`）を同一セッションとして同期保存
   - 正常終了時のみ「未完了マーカー」を除去してセッションを確定
+- Local Settings: `PoseFinder/UI/ViewController.swift`
+  - `TeacherStudentRatioStore` が `UserDefaults` に体格補正比率を JSON 保存する
+  - 読込時は値域チェックと decode 検証を行い、破損値は破棄して既定値へフォールバックする
 
 ---
 

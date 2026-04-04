@@ -75,7 +75,8 @@ struct TrainingMenuDetailView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             NavigationLink {
-                RecordingSessionScreen { session in
+                RecordingSessionScreen(menuID: viewModel.menu.id,
+                                       teacherVersion: viewModel.menu.teacherVersion) { session in
                     DispatchQueue.main.async {
                         handleRecordingCompleted(session)
                     }

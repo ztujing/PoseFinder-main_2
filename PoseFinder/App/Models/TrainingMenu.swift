@@ -7,6 +7,44 @@ struct TrainingMenu: Identifiable, Codable, Hashable {
     let focusPoints: [String]
     let estimatedDurationMinutes: Int?
     let videoFileName: String?
+    let teacherVersion: Int
+
+    init(id: String,
+         title: String,
+         description: String,
+         focusPoints: [String],
+         estimatedDurationMinutes: Int?,
+         videoFileName: String?,
+         teacherVersion: Int = 1) {
+        self.id = id
+        self.title = title
+        self.description = description
+        self.focusPoints = focusPoints
+        self.estimatedDurationMinutes = estimatedDurationMinutes
+        self.videoFileName = videoFileName
+        self.teacherVersion = teacherVersion
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case title
+        case description
+        case focusPoints
+        case estimatedDurationMinutes
+        case videoFileName
+        case teacherVersion
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        description = try container.decode(String.self, forKey: .description)
+        focusPoints = try container.decode([String].self, forKey: .focusPoints)
+        estimatedDurationMinutes = try container.decodeIfPresent(Int.self, forKey: .estimatedDurationMinutes)
+        videoFileName = try container.decodeIfPresent(String.self, forKey: .videoFileName)
+        teacherVersion = try container.decodeIfPresent(Int.self, forKey: .teacherVersion) ?? 1
+    }
 
     static let sampleData: [TrainingMenu] = [
         TrainingMenu(

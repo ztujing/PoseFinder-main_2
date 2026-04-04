@@ -183,6 +183,89 @@ struct PoseFinderTests {
         #expect(timeImprovementPercent >= 30)
         #expect(memoryImprovementPercent >= 30)
     }
+
+    @Test func teacherStudentRatioStore_roundTripsPersistedSnapshot() throws {
+        let defaults = makeIsolatedUserDefaults()
+        let store = TeacherStudentRatioStore(userDefaults: defaults, ratioStorageKey: "pose.teacherStudentRatio.tests.roundtrip")
+        var snapshot = TeacherStudentRatioSnapshot.default
+        snapshot.originToRightShoulder = 1.10
+        snapshot.leftHipToLeftKnee = 0.92
+
+        let didSave = store.save(snapshot)
+        let loaded = store.load()
+
+        #expect(didSave)
+        #expect(loaded?.originToRightShoulder == 1.10)
+        #expect(loaded?.leftHipToLeftKnee == 0.92)
+        #expect(store.hasPersistedValue())
+    }
+
+    @Test func teacherStudentRatioStore_invalidPersistedDataFallsBackToDefault() throws {
+        let defaults = makeIsolatedUserDefaults()
+        let storageKey = "pose.teacherStudentRatio.tests.corrupt"
+        let store = TeacherStudentRatioStore(userDefaults: defaults, ratioStorageKey: storageKey)
+
+        defaults.set(Data("not-json".utf8), forKey: storageKey)
+
+        let ratio = TeacherStudentRatio(store: store)
+
+        #expect(!ratio.hasPersistedValues)
+        #expect(ratio.currentSnapshot().originToRightShoulder == TeacherStudentRatioSnapshot.default.originToRightShoulder)
+        #expect(defaults.data(forKey: storageKey) == nil)
+    }
+
+    @Test func teacherStudentRatioUpdate_rejectsOutOfRangeValues() throws {
+        let defaults = makeIsolatedUserDefaults()
+        let storageKey = "pose.teacherStudentRatio.tests.validation"
+        let store = TeacherStudentRatioStore(userDefaults: defaults, ratioStorageKey: storageKey)
+        let ratio = TeacherStudentRatio(store: store)
+        var snapshot = TeacherStudentRatioSnapshot.default
+        snapshot.rightElbowToRightWrist = 2.0
+
+        let didSave = ratio.update(with: snapshot)
+
+        #expect(!didSave)
+        #expect(!ratio.hasPersistedValues)
+        #expect(defaults.data(forKey: storageKey) == nil)
+        #expect(ratio.currentSnapshot().rightElbowToRightWrist == TeacherStudentRatioSnapshot.default.rightElbowToRightWrist)
+    }
+
+    @Test func userCalibrationProfileStore_roundTripsSnapshot() throws {
+        let defaults = makeIsolatedUserDefaults()
+        let storageKey = "calibration.userProfile.tests.roundtrip"
+        let store = UserCalibrationProfileStore(userDefaults: defaults, storageKey: storageKey)
+        var snapshot = TeacherStudentRatioSnapshot.default
+        snapshot.originToRightHip = 1.12
+        snapshot.leftShoulderToLeftElbow = 0.94
+
+        let didSave = store.save(snapshot)
+        let loaded = store.load()
+
+        #expect(didSave)
+        #expect(loaded?.originToRightHip == 1.12)
+        #expect(loaded?.leftShoulderToLeftElbow == 0.94)
+        #expect(store.hasValue())
+    }
+
+    @Test func menuCalibrationStore_usesTeacherVersionForCacheValidation() throws {
+        let defaults = makeIsolatedUserDefaults()
+        let storageKey = "calibration.teacherCache.tests.version"
+        let store = MenuCalibrationStore(userDefaults: defaults, storageKey: storageKey)
+        let menuID = "squat"
+        let teacherVersion = 2
+        var snapshot = TeacherStudentRatioSnapshot.default
+        snapshot.originToRightShoulder = 1.08
+
+        let didSave = store.save(snapshot: snapshot, menuID: menuID, teacherVersion: teacherVersion)
+        let sameVersion = store.loadSnapshot(menuID: menuID, teacherVersion: teacherVersion)
+        let differentVersion = store.loadSnapshot(menuID: menuID, teacherVersion: teacherVersion + 1)
+        let cachedVersion = store.cachedTeacherVersion(menuID: menuID)
+
+        #expect(didSave)
+        #expect(sameVersion?.originToRightShoulder == 1.08)
+        #expect(differentVersion == nil)
+        #expect(cachedVersion == teacherVersion)
+    }
 }
 
 private extension PoseFinderTests {
@@ -240,6 +323,13 @@ private extension PoseFinderTests {
     func improvementPercent(baseline: Double, improved: Double) -> Double {
         guard baseline > 0 else { return 0 }
         return ((baseline - improved) / baseline) * 100.0
+    }
+
+    func makeIsolatedUserDefaults() -> UserDefaults {
+        let suiteName = "PoseFinderTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defaults.removePersistentDomain(forName: suiteName)
+        return defaults
     }
 
     func currentMemoryMB() -> Double {

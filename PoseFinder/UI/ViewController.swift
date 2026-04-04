@@ -27,29 +27,106 @@ extension CIImage {
 
 // --- Body Ratio Persistence ---
 
-private struct TeacherStudentRatioSnapshot: Codable {
-    let originToRightShoulder: Double
-    let rightShoulderToRightElbow: Double
-    let rightElbowToRightWrist: Double
-    let originToRightHip: Double
-    let rightHipToRightKnee: Double
-    let rightKneeToRightAnkle: Double
-    let midpointOfShouldersToRightEar: Double
-    let originToLeftShoulder: Double
-    let leftShoulderToLeftElbow: Double
-    let leftElbowToLeftWrist: Double
-    let originToLeftHip: Double
-    let leftHipToLeftKnee: Double
-    let leftKneeToLeftAnkle: Double
-    let midpointOfShouldersToLeftEar: Double
+enum CalibrationStorageKeys {
+    static let completionFlag = "calibration.hasCompletedBodyCalibration"
+    static let userProfile = "calibration.userProfile.v1"
+    static let teacherCache = "calibration.teacherCache.v1"
 }
 
-private final class TeacherStudentRatioStore {
-    private let userDefaults: UserDefaults
-    private let ratioStorageKey = "pose.teacherStudentRatio.v1"
+struct TeacherStudentRatioFieldDefinition {
+    let title: String
+    let keyPath: WritableKeyPath<TeacherStudentRatioSnapshot, Double>
+}
 
-    init(userDefaults: UserDefaults = .standard) {
+enum TeacherStudentRatioValidationError: LocalizedError {
+    case invalidNumber(field: String)
+    case outOfRange(field: String, min: Double, max: Double)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidNumber(let field):
+            return "\(field)は数値で入力してください。"
+        case .outOfRange(let field, let min, let max):
+            return "\(field)は\(String(format: "%.2f", min))〜\(String(format: "%.2f", max))の範囲で入力してください。"
+        }
+    }
+}
+
+struct TeacherStudentRatioSnapshot: Codable {
+    static let minimumValue = 0.5
+    static let maximumValue = 1.5
+    static let `default` = TeacherStudentRatioSnapshot()
+    static let editableFields: [TeacherStudentRatioFieldDefinition] = [
+        TeacherStudentRatioFieldDefinition(title: "右肩", keyPath: \.originToRightShoulder),
+        TeacherStudentRatioFieldDefinition(title: "右上腕", keyPath: \.rightShoulderToRightElbow),
+        TeacherStudentRatioFieldDefinition(title: "右前腕", keyPath: \.rightElbowToRightWrist),
+        TeacherStudentRatioFieldDefinition(title: "右腰", keyPath: \.originToRightHip),
+        TeacherStudentRatioFieldDefinition(title: "右大腿", keyPath: \.rightHipToRightKnee),
+        TeacherStudentRatioFieldDefinition(title: "右下腿", keyPath: \.rightKneeToRightAnkle),
+        TeacherStudentRatioFieldDefinition(title: "右首", keyPath: \.midpointOfShouldersToRightEar),
+        TeacherStudentRatioFieldDefinition(title: "左肩", keyPath: \.originToLeftShoulder),
+        TeacherStudentRatioFieldDefinition(title: "左上腕", keyPath: \.leftShoulderToLeftElbow),
+        TeacherStudentRatioFieldDefinition(title: "左前腕", keyPath: \.leftElbowToLeftWrist),
+        TeacherStudentRatioFieldDefinition(title: "左腰", keyPath: \.originToLeftHip),
+        TeacherStudentRatioFieldDefinition(title: "左大腿", keyPath: \.leftHipToLeftKnee),
+        TeacherStudentRatioFieldDefinition(title: "左下腿", keyPath: \.leftKneeToLeftAnkle),
+        TeacherStudentRatioFieldDefinition(title: "左首", keyPath: \.midpointOfShouldersToLeftEar)
+    ]
+
+    var originToRightShoulder: Double = 1.0
+    var rightShoulderToRightElbow: Double = 1.0
+    var rightElbowToRightWrist: Double = 1.0
+    var originToRightHip: Double = 1.0
+    var rightHipToRightKnee: Double = 1.0
+    var rightKneeToRightAnkle: Double = 1.0
+    var midpointOfShouldersToRightEar: Double = 1.0
+    var originToLeftShoulder: Double = 1.0
+    var leftShoulderToLeftElbow: Double = 1.0
+    var leftElbowToLeftWrist: Double = 1.0
+    var originToLeftHip: Double = 1.0
+    var leftHipToLeftKnee: Double = 1.0
+    var leftKneeToLeftAnkle: Double = 1.0
+    var midpointOfShouldersToLeftEar: Double = 1.0
+
+    func validated() throws -> TeacherStudentRatioSnapshot {
+        for field in Self.editableFields {
+            let value = self[keyPath: field.keyPath]
+            guard value.isFinite else {
+                throw TeacherStudentRatioValidationError.invalidNumber(field: field.title)
+            }
+            guard (Self.minimumValue...Self.maximumValue).contains(value) else {
+                throw TeacherStudentRatioValidationError.outOfRange(field: field.title,
+                                                                   min: Self.minimumValue,
+                                                                   max: Self.maximumValue)
+            }
+        }
+        return self
+    }
+
+    func normalized(by teacher: TeacherStudentRatioSnapshot) -> TeacherStudentRatioSnapshot {
+        var resolved = TeacherStudentRatioSnapshot.default
+        for field in Self.editableFields {
+            let userValue = self[keyPath: field.keyPath]
+            let teacherValue = teacher[keyPath: field.keyPath]
+            let raw = teacherValue > 0 ? (userValue / teacherValue) : 1.0
+            let clamped = max(Self.minimumValue, min(Self.maximumValue, raw))
+            resolved[keyPath: field.keyPath] = clamped
+        }
+        return resolved
+    }
+}
+
+final class TeacherStudentRatioStore {
+    private let userDefaults: UserDefaults
+    private let ratioStorageKey: String
+
+    init(userDefaults: UserDefaults = .standard, ratioStorageKey: String = "pose.teacherStudentRatio.v1") {
         self.userDefaults = userDefaults
+        self.ratioStorageKey = ratioStorageKey
+    }
+
+    func hasPersistedValue() -> Bool {
+        userDefaults.data(forKey: ratioStorageKey) != nil
     }
 
     func load() -> TeacherStudentRatioSnapshot? {
@@ -57,19 +134,25 @@ private final class TeacherStudentRatioStore {
             return nil
         }
         do {
-            return try JSONDecoder().decode(TeacherStudentRatioSnapshot.self, from: data)
+            let snapshot = try JSONDecoder().decode(TeacherStudentRatioSnapshot.self, from: data)
+            return try snapshot.validated()
         } catch {
             print("TeacherStudentRatio decode failed: \(error)")
+            reset()
             return nil
         }
     }
 
-    func save(_ snapshot: TeacherStudentRatioSnapshot) {
+    @discardableResult
+    func save(_ snapshot: TeacherStudentRatioSnapshot) -> Bool {
         do {
-            let data = try JSONEncoder().encode(snapshot)
+            let validatedSnapshot = try snapshot.validated()
+            let data = try JSONEncoder().encode(validatedSnapshot)
             userDefaults.set(data, forKey: ratioStorageKey)
+            return true
         } catch {
             print("TeacherStudentRatio encode failed: \(error)")
+            return false
         }
     }
 
@@ -78,10 +161,165 @@ private final class TeacherStudentRatioStore {
     }
 }
 
+final class UserCalibrationProfileStore {
+    private let userDefaults: UserDefaults
+    private let storageKey: String
+
+    init(userDefaults: UserDefaults = .standard, storageKey: String = CalibrationStorageKeys.userProfile) {
+        self.userDefaults = userDefaults
+        self.storageKey = storageKey
+    }
+
+    func load() -> TeacherStudentRatioSnapshot? {
+        guard let data = userDefaults.data(forKey: storageKey) else {
+            return nil
+        }
+        do {
+            let snapshot = try JSONDecoder().decode(TeacherStudentRatioSnapshot.self, from: data)
+            return try snapshot.validated()
+        } catch {
+            print("UserCalibrationProfile decode failed: \(error)")
+            userDefaults.removeObject(forKey: storageKey)
+            return nil
+        }
+    }
+
+    @discardableResult
+    func save(_ snapshot: TeacherStudentRatioSnapshot) -> Bool {
+        do {
+            let validated = try snapshot.validated()
+            let data = try JSONEncoder().encode(validated)
+            userDefaults.set(data, forKey: storageKey)
+            return true
+        } catch {
+            print("UserCalibrationProfile encode failed: \(error)")
+            return false
+        }
+    }
+
+    func hasValue() -> Bool {
+        userDefaults.data(forKey: storageKey) != nil
+    }
+}
+
+private struct MenuCalibrationRecord: Codable {
+    let teacherVersion: Int
+    let snapshot: TeacherStudentRatioSnapshot
+    let updatedAt: Date
+}
+
+final class MenuCalibrationStore {
+    private let userDefaults: UserDefaults
+    private let storageKey: String
+
+    init(userDefaults: UserDefaults = .standard, storageKey: String = CalibrationStorageKeys.teacherCache) {
+        self.userDefaults = userDefaults
+        self.storageKey = storageKey
+    }
+
+    func loadSnapshot(menuID: String, teacherVersion: Int) -> TeacherStudentRatioSnapshot? {
+        guard let record = loadRecord(menuID: menuID) else {
+            return nil
+        }
+        guard record.teacherVersion == teacherVersion else {
+            return nil
+        }
+        return record.snapshot
+    }
+
+    func cachedTeacherVersion(menuID: String) -> Int? {
+        loadAllRecords()[menuID]?.teacherVersion
+    }
+
+    private func loadRecord(menuID: String) -> MenuCalibrationRecord? {
+        loadAllRecords()[menuID]
+    }
+
+    @discardableResult
+    func save(snapshot: TeacherStudentRatioSnapshot, menuID: String, teacherVersion: Int) -> Bool {
+        do {
+            let validated = try snapshot.validated()
+            var records = loadAllRecords()
+            records[menuID] = MenuCalibrationRecord(teacherVersion: teacherVersion,
+                                                    snapshot: validated,
+                                                    updatedAt: Date())
+            try persist(records: records)
+            return true
+        } catch {
+            print("MenuCalibration save failed: \(error)")
+            return false
+        }
+    }
+
+    func remove(menuID: String) {
+        var records = loadAllRecords()
+        records.removeValue(forKey: menuID)
+        try? persist(records: records)
+    }
+
+    func hasAnyCalibration() -> Bool {
+        !loadAllRecords().isEmpty
+    }
+
+    private func loadAllRecords() -> [String: MenuCalibrationRecord] {
+        guard let data = userDefaults.data(forKey: storageKey) else {
+            return [:]
+        }
+        do {
+            return try JSONDecoder().decode([String: MenuCalibrationRecord].self, from: data)
+        } catch {
+            print("MenuCalibration decode failed: \(error)")
+            userDefaults.removeObject(forKey: storageKey)
+            return [:]
+        }
+    }
+
+    private func persist(records: [String: MenuCalibrationRecord]) throws {
+        let data = try JSONEncoder().encode(records)
+        userDefaults.set(data, forKey: storageKey)
+    }
+}
+
+private enum TeacherReferenceProfileProvider {
+    static func snapshot(menuID: String, teacherVersion: Int) -> TeacherStudentRatioSnapshot {
+        var base = TeacherStudentRatioSnapshot.default
+        switch menuID {
+        case "squat":
+            base.originToRightHip = 1.08
+            base.originToLeftHip = 1.08
+            base.rightHipToRightKnee = 1.04
+            base.leftHipToLeftKnee = 1.04
+        case "deadlift":
+            base.originToRightShoulder = 1.03
+            base.originToLeftShoulder = 1.03
+            base.rightShoulderToRightElbow = 1.05
+            base.leftShoulderToLeftElbow = 1.05
+        case "pushup":
+            base.rightElbowToRightWrist = 1.06
+            base.leftElbowToLeftWrist = 1.06
+            base.originToRightShoulder = 0.98
+            base.originToLeftShoulder = 0.98
+        default:
+            break
+        }
+
+        // 先生データ更新時に同一メニューでも別キャッシュ扱いにするため、
+        // 参照値へ軽い係数を与えて version 依存性を持たせる。
+        let versionScale = 1.0 + (Double(max(teacherVersion - 1, 0)) * 0.01)
+        for field in TeacherStudentRatioSnapshot.editableFields {
+            let scaled = base[keyPath: field.keyPath] * versionScale
+            base[keyPath: field.keyPath] = max(TeacherStudentRatioSnapshot.minimumValue,
+                                               min(TeacherStudentRatioSnapshot.maximumValue, scaled))
+        }
+        return base
+    }
+}
+
 final class TeacherStudentRatio {
     // インスタンスを参照するためのプロパティ
-    static let shared = TeacherStudentRatio ()
-    private let store = TeacherStudentRatioStore()
+    static let shared = TeacherStudentRatio()
+    private let store: TeacherStudentRatioStore
+    private(set) var hasPersistedValues = false
     
     // ここに変数を列挙するはじめは0を入れておいてよい。
     var originToRightShoulder = 1.0;
@@ -101,10 +339,9 @@ final class TeacherStudentRatio {
     
     
     // イニシャライズ
-    private init() {
-        if let snapshot = store.load() {
-            apply(snapshot)
-        }
+    init(store: TeacherStudentRatioStore = TeacherStudentRatioStore()) {
+        self.store = store
+        reloadPersistedValues()
     }
 
     // --- Snapshot Conversion ---
@@ -126,7 +363,7 @@ final class TeacherStudentRatio {
         midpointOfShouldersToLeftEar = snapshot.midpointOfShouldersToLeftEar
     }
 
-    private func snapshot() -> TeacherStudentRatioSnapshot {
+    func currentSnapshot() -> TeacherStudentRatioSnapshot {
         TeacherStudentRatioSnapshot(originToRightShoulder: originToRightShoulder,
                                     rightShoulderToRightElbow: rightShoulderToRightElbow,
                                     rightElbowToRightWrist: rightElbowToRightWrist,
@@ -146,35 +383,48 @@ final class TeacherStudentRatio {
     // --- Public API ---
 
     /// 体格補正比率を `UserDefaults` に保存する。
-    func persistCurrentValues() {
-        store.save(snapshot())
+    @discardableResult
+    func persistCurrentValues() -> Bool {
+        let didSave = store.save(currentSnapshot())
+        hasPersistedValues = didSave
+        return didSave
+    }
+
+    /// 体格補正比率を更新して保存する。
+    /// - Parameter snapshot: 保存対象の体格補正比率。
+    /// - Returns: 保存に成功した場合は `true`。
+    @discardableResult
+    func update(with snapshot: TeacherStudentRatioSnapshot) -> Bool {
+        guard store.save(snapshot) else {
+            return false
+        }
+        apply(snapshot)
+        hasPersistedValues = true
+        return true
     }
 
     /// 永続化された比率を再読込する。失敗時は現在値を維持する。
     func reloadPersistedValues() {
         guard let persisted = store.load() else {
+            hasPersistedValues = false
+            apply(.default)
             return
         }
         apply(persisted)
+        hasPersistedValues = true
+    }
+
+    /// セッション向けにメモリ上の比率だけ差し替える（永続化はしない）。
+    /// - Parameter snapshot: 適用対象の比率。
+    func applyForSession(_ snapshot: TeacherStudentRatioSnapshot) {
+        apply(snapshot)
     }
 
     /// 永続化された比率を削除し、メモリ上の値を既定値へ戻す。
     func resetToDefaults() {
         store.reset()
-        apply(TeacherStudentRatioSnapshot(originToRightShoulder: 1.0,
-                                          rightShoulderToRightElbow: 1.0,
-                                          rightElbowToRightWrist: 1.0,
-                                          originToRightHip: 1.0,
-                                          rightHipToRightKnee: 1.0,
-                                          rightKneeToRightAnkle: 1.0,
-                                          midpointOfShouldersToRightEar: 1.0,
-                                          originToLeftShoulder: 1.0,
-                                          leftShoulderToLeftElbow: 1.0,
-                                          leftElbowToLeftWrist: 1.0,
-                                          originToLeftHip: 1.0,
-                                          leftHipToLeftKnee: 1.0,
-                                          leftKneeToLeftAnkle: 1.0,
-                                          midpointOfShouldersToLeftEar: 1.0))
+        hasPersistedValues = false
+        apply(.default)
     }
 
     /// 体格補正比率のシングルトンを返す。
@@ -186,6 +436,7 @@ final class TeacherStudentRatio {
     //
     //    }
 }
+
 class ViewController: UIViewController {
     private enum RecordingState {
         case idle
@@ -212,6 +463,8 @@ class ViewController: UIViewController {
     private let autoStartEnabledUserDefaultsKey = "recording.autoStartEnabled"
     private let autoStartThresholdUserDefaultsKey = "recording.autoStartThreshold"
     private let videoCapture = VideoCapture()
+    private let menuCalibrationStore = MenuCalibrationStore()
+    private let userCalibrationProfileStore = UserCalibrationProfileStore()
     
     //    private var videoPoseNet: PoseNet!
     //    private var moviePoseNet: PoseNet!
@@ -249,6 +502,8 @@ class ViewController: UIViewController {
     private let autoStartThresholdSlider = UISlider()
     private let autoStartThresholdLabel = UILabel()
     private let autoStartStatusLabel = UILabel()
+    private let bodyRatioConfigureButton = UIButton(type: .system)
+    private let bodyRatioStatusLabel = UILabel()
     private let startHintLabel = UILabel()
     private var startCountdownTimer: Timer?
     private var autoStartTimeoutTimer: Timer?
@@ -261,6 +516,18 @@ class ViewController: UIViewController {
     private let autoStartTimeoutSeconds = 8
     private let defaultAutoStartThreshold: Float = 0.35
     private var lastScoredStudentPose: Pose?
+    private let teacherStudentRatio = TeacherStudentRatio.getInstance()
+    private enum RatioResolutionSource {
+        case cache
+        case calculatedNow
+        case recalculatedByTeacherVersionUpdate
+        case fallbackToUserProfile
+        case fallbackToDefault
+    }
+    private var lastRatioResolutionSource: RatioResolutionSource = .fallbackToDefault
+    private var currentResolvedRatioSnapshot: TeacherStudentRatioSnapshot = .default
+    var recordingMenuID: String?
+    var recordingTeacherVersion: Int = 1
     
     //teacherScaledPoseプロパティを追加
     var teacherPose: Pose = Pose()
@@ -291,6 +558,8 @@ class ViewController: UIViewController {
         showPendingScoreLabel(subtitle: "姿勢を読み取り中")
         configureStartTriggerUI()
         loadAutoStartSettings()
+        applyResolvedRatioForCurrentMenu()
+        syncCalibrationCompletionFlag()
         setupAndBeginCapturingVideoFrames()
         setupAndBeginCapturingMovieFrames()
         NotificationCenter.default.addObserver(self,
@@ -376,10 +645,10 @@ class ViewController: UIViewController {
                     // No pose detected.
                     return
                 }
-                guard let currentFrame = movieCurrentFrame else {
+                guard let currentFrame = self.movieCurrentFrame else {
                     return
                 }
-                var pose = poses[0]
+                let pose = poses[0]
                 // 3. PoseBuilderV2 を初期化して、内部の Pose オブジェクトを構築する
                 let builder = PoseBuilderV2(mlKitPose: pose, configuration: self.poseBuilderConfiguration)
                 
@@ -652,7 +921,7 @@ extension ViewController: VideoCaptureDelegate {
             // 3. PoseBuilderV2 を初期化して、内部の Pose オブジェクトを構築する
             let builder = PoseBuilderV2(mlKitPose: sourcePose, configuration: self.poseBuilderConfiguration)
             
-            var studentPose = builder.pose
+            let studentPose = builder.pose
             
             let scaledPoseHelper = ScaledPoseHelper(teacherPose: self.teacherPose,studentPose: studentPose)
             var (teacherScaledPose,scoredStudentPose) = scaledPoseHelper.getScaledPose()
@@ -845,6 +1114,25 @@ private extension ViewController {
         autoStartStatusLabel.minimumScaleFactor = 0.8
         autoStartStatusLabel.isHidden = true
         view.addSubview(autoStartStatusLabel)
+
+        bodyRatioConfigureButton.setTitle("体格補正を設定", for: .normal)
+        bodyRatioConfigureButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        bodyRatioConfigureButton.setTitleColor(.white, for: .normal)
+        bodyRatioConfigureButton.backgroundColor = UIColor.systemTeal.withAlphaComponent(0.9)
+        bodyRatioConfigureButton.layer.cornerRadius = 10
+        bodyRatioConfigureButton.layer.masksToBounds = true
+        bodyRatioConfigureButton.isHidden = true
+        view.addSubview(bodyRatioConfigureButton)
+
+        bodyRatioStatusLabel.font = .systemFont(ofSize: 12, weight: .semibold)
+        bodyRatioStatusLabel.textColor = UIColor.white.withAlphaComponent(0.92)
+        bodyRatioStatusLabel.backgroundColor = UIColor.black.withAlphaComponent(0.35)
+        bodyRatioStatusLabel.layer.cornerRadius = 8
+        bodyRatioStatusLabel.layer.masksToBounds = true
+        bodyRatioStatusLabel.textAlignment = .center
+        bodyRatioStatusLabel.numberOfLines = 2
+        bodyRatioStatusLabel.isHidden = true
+        view.addSubview(bodyRatioStatusLabel)
     }
 
     func layoutStartTriggerUI() {
@@ -892,6 +1180,18 @@ private extension ViewController {
                                             y: autoStartThresholdLabel.frame.maxY + 8,
                                             width: autoStartThresholdSlider.frame.width,
                                             height: 26)
+
+        let bodyRatioTop = autoStartSwitch.isOn
+        ? autoStartStatusLabel.frame.maxY
+        : autoStartToggleLabel.frame.maxY
+        bodyRatioConfigureButton.frame = CGRect(x: (view.bounds.width - 180) / 2,
+                                                y: bodyRatioTop + 14,
+                                                width: 180,
+                                                height: 42)
+        bodyRatioStatusLabel.frame = CGRect(x: autoStartThresholdSlider.frame.minX,
+                                            y: bodyRatioConfigureButton.frame.maxY + 8,
+                                            width: autoStartThresholdSlider.frame.width,
+                                            height: 52)
     }
 
     func beginStartCountdown() {
@@ -907,9 +1207,12 @@ private extension ViewController {
         startHintLabel.isHidden = false
         autoStartToggleLabel.isHidden = false
         autoStartSwitch.isHidden = false
+        bodyRatioConfigureButton.isHidden = true
+        bodyRatioStatusLabel.isHidden = false
         updateCountdownLabelText()
         updateAutoStartThresholdLabel()
         updateAutoStartControlVisibility()
+        updateBodyRatioStatusLabel(message: nil, textColor: UIColor.white.withAlphaComponent(0.92))
         startCountdownTimer?.invalidate()
         startCountdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.tickStartCountdown()
@@ -956,8 +1259,11 @@ private extension ViewController {
         autoStartThresholdSlider.isHidden = true
         autoStartThresholdLabel.isHidden = true
         autoStartStatusLabel.isHidden = true
+        bodyRatioConfigureButton.isHidden = true
+        bodyRatioStatusLabel.isHidden = true
 
         // 開始トリガーを一本化し、録画開始と再生開始を同時に揃える。
+        applyResolvedRatioForCurrentMenu()
         player?.seek(to: .zero)
         player?.play()
         startRecordingSession()
@@ -1006,6 +1312,7 @@ private extension ViewController {
         autoStartThresholdSlider.isHidden = !shouldShowDetail
         autoStartThresholdLabel.isHidden = !shouldShowDetail
         autoStartStatusLabel.isHidden = !shouldShowDetail
+        layoutStartTriggerUI()
     }
 
     func startAutoStartMonitoringIfNeeded() {
@@ -1124,6 +1431,77 @@ private extension ViewController {
 
         manualStartButton.backgroundColor = UIColor.systemOrange.withAlphaComponent(0.95)
         autoStartStatusLabel.text = "自動開始タイムアウト"
+    }
+
+    func updateBodyRatioStatusLabel(message: String?, textColor: UIColor) {
+        bodyRatioStatusLabel.textColor = textColor
+        if let message {
+            bodyRatioStatusLabel.text = message
+            return
+        }
+        let ratioSummary = String(format: "R肩 %.2f / L肩 %.2f / R腰 %.2f",
+                                  currentResolvedRatioSnapshot.originToRightShoulder,
+                                  currentResolvedRatioSnapshot.originToLeftShoulder,
+                                  currentResolvedRatioSnapshot.originToRightHip)
+        switch lastRatioResolutionSource {
+        case .cache:
+            bodyRatioStatusLabel.text = "体格補正: この先生は計算済み（再利用）\n\(ratioSummary)"
+        case .calculatedNow:
+            bodyRatioStatusLabel.text = "体格補正: この先生を計算して適用\n\(ratioSummary)"
+        case .recalculatedByTeacherVersionUpdate:
+            bodyRatioStatusLabel.text = "体格補正: 先生データ更新を検知して再計算\n\(ratioSummary)"
+        case .fallbackToUserProfile:
+            bodyRatioStatusLabel.text = "体格補正: ユーザー基準値を適用\n\(ratioSummary)"
+        case .fallbackToDefault:
+            bodyRatioStatusLabel.text = "体格補正: 未設定（既定値を使用）\n\(ratioSummary)"
+        }
+    }
+
+    func applyResolvedRatioForCurrentMenu() {
+        if let menuID = recordingMenuID {
+            let cachedVersion = menuCalibrationStore.cachedTeacherVersion(menuID: menuID)
+            if let cached = menuCalibrationStore.loadSnapshot(menuID: menuID, teacherVersion: recordingTeacherVersion) {
+                teacherStudentRatio.applyForSession(cached)
+                currentResolvedRatioSnapshot = cached
+                lastRatioResolutionSource = .cache
+                return
+            }
+
+            if let userProfile = userCalibrationProfileStore.load() {
+                let teacherProfile = TeacherReferenceProfileProvider.snapshot(menuID: menuID, teacherVersion: recordingTeacherVersion)
+                let resolved = userProfile.normalized(by: teacherProfile)
+                if menuCalibrationStore.save(snapshot: resolved, menuID: menuID, teacherVersion: recordingTeacherVersion) {
+                    teacherStudentRatio.applyForSession(resolved)
+                    currentResolvedRatioSnapshot = resolved
+                    if let cachedVersion, cachedVersion != recordingTeacherVersion {
+                        lastRatioResolutionSource = .recalculatedByTeacherVersionUpdate
+                    } else {
+                        lastRatioResolutionSource = .calculatedNow
+                    }
+                } else {
+                    teacherStudentRatio.applyForSession(userProfile)
+                    currentResolvedRatioSnapshot = userProfile
+                    lastRatioResolutionSource = .fallbackToUserProfile
+                }
+                return
+            }
+        }
+
+        if let userProfile = userCalibrationProfileStore.load() {
+            teacherStudentRatio.applyForSession(userProfile)
+            currentResolvedRatioSnapshot = userProfile
+            lastRatioResolutionSource = .fallbackToUserProfile
+            return
+        }
+
+        teacherStudentRatio.reloadPersistedValues()
+        currentResolvedRatioSnapshot = teacherStudentRatio.currentSnapshot()
+        lastRatioResolutionSource = .fallbackToDefault
+    }
+
+    func syncCalibrationCompletionFlag() {
+        UserDefaults.standard.set(userCalibrationProfileStore.hasValue(),
+                                  forKey: CalibrationStorageKeys.completionFlag)
     }
 
     func configureScoreLabelAppearance() {

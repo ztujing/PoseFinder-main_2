@@ -51,10 +51,20 @@ enum RecordingSessionNotificationUserInfoKey {
 }
 
 struct RecordingSessionContainerView: UIViewControllerRepresentable {
+    let menuID: String?
+    let teacherVersion: Int
+
+    init(menuID: String? = nil, teacherVersion: Int = 1) {
+        self.menuID = menuID
+        self.teacherVersion = teacherVersion
+    }
+
     func makeUIViewController(context: Context) -> UIViewController {
         let storyboard = UIStoryboard(name: "Main", bundle: .main)
 
         if let controller = storyboard.instantiateViewController(withIdentifier: "ViewController") as? ViewController {
+            controller.recordingMenuID = menuID
+            controller.recordingTeacherVersion = teacherVersion
             return controller
         }
 
@@ -76,15 +86,21 @@ struct RecordingSessionScreen: View {
 
     private let repository = RecordingSessionRepository()
     private let completionRetryDelay: TimeInterval = 0.25
+    private let menuID: String?
+    private let teacherVersion: Int
 
     let onCompleted: (RecordingSession) -> Void
 
-    init(onCompleted: @escaping (RecordingSession) -> Void = { _ in }) {
+    init(menuID: String? = nil,
+         teacherVersion: Int = 1,
+         onCompleted: @escaping (RecordingSession) -> Void = { _ in }) {
+        self.menuID = menuID
+        self.teacherVersion = teacherVersion
         self.onCompleted = onCompleted
     }
 
     var body: some View {
-        RecordingSessionContainerView()
+        RecordingSessionContainerView(menuID: menuID, teacherVersion: teacherVersion)
             .accessibilityIdentifier("recording.screen.root")
             .ignoresSafeArea()
             .navigationBarBackButtonHidden(true)
