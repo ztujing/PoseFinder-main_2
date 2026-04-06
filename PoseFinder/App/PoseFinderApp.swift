@@ -18,7 +18,6 @@ struct PoseFinderApp: App {
 
 private struct RootNavigationView: View {
     @StateObject private var homeViewModel = HomeViewModel()
-    @AppStorage("calibration.hasCompletedBodyCalibration") private var hasCompletedBodyCalibration = false
     private let uiTestMenu = TrainingMenu(
         id: "ui-test-training-menu-001",
         title: "UI Test Training",
@@ -49,8 +48,6 @@ private struct RootNavigationView: View {
             SessionListView(viewModel: SessionListViewModel())
         } else if UITestSupport.shouldOpenTrainingDetail {
             TrainingMenuDetailView(viewModel: TrainingMenuDetailViewModel(menu: uiTestMenu))
-        } else if !hasCompletedBodyCalibration {
-            CalibrationSetupView()
         } else {
             HomeView(viewModel: homeViewModel)
         }

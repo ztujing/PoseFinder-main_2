@@ -515,6 +515,7 @@ class ViewController: UIViewController {
     private let startCountdownDurationSeconds = 10
     private let autoStartTimeoutSeconds = 8
     private let defaultAutoStartThreshold: Float = 0.35
+    private let showsAdvancedStartControls = false
     private var lastScoredStudentPose: Pose?
     private let teacherStudentRatio = TeacherStudentRatio.getInstance()
     private enum RatioResolutionSource {
@@ -1205,10 +1206,10 @@ private extension ViewController {
         startCountdownLabel.isHidden = false
         manualStartButton.isHidden = false
         startHintLabel.isHidden = false
-        autoStartToggleLabel.isHidden = false
-        autoStartSwitch.isHidden = false
+        autoStartToggleLabel.isHidden = !showsAdvancedStartControls
+        autoStartSwitch.isHidden = !showsAdvancedStartControls
         bodyRatioConfigureButton.isHidden = true
-        bodyRatioStatusLabel.isHidden = false
+        bodyRatioStatusLabel.isHidden = true
         updateCountdownLabelText()
         updateAutoStartThresholdLabel()
         updateAutoStartControlVisibility()
@@ -1217,7 +1218,9 @@ private extension ViewController {
         startCountdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.tickStartCountdown()
         }
-        startAutoStartMonitoringIfNeeded()
+        if showsAdvancedStartControls {
+            startAutoStartMonitoringIfNeeded()
+        }
     }
 
     func tickStartCountdown() {
@@ -1308,7 +1311,9 @@ private extension ViewController {
     }
 
     func updateAutoStartControlVisibility() {
-        let shouldShowDetail = autoStartSwitch.isOn && (recordingState == .countdown)
+        let shouldShowDetail = showsAdvancedStartControls && autoStartSwitch.isOn && (recordingState == .countdown)
+        autoStartToggleLabel.isHidden = !showsAdvancedStartControls || recordingState != .countdown
+        autoStartSwitch.isHidden = !showsAdvancedStartControls || recordingState != .countdown
         autoStartThresholdSlider.isHidden = !shouldShowDetail
         autoStartThresholdLabel.isHidden = !shouldShowDetail
         autoStartStatusLabel.isHidden = !shouldShowDetail
