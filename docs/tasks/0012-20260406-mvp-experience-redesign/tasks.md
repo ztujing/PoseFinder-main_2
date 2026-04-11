@@ -4,7 +4,7 @@
 - **Owner**: @tujing
 - **Related PLAN**: [PLAN-0012](docs/tasks/0012-20260406-mvp-experience-redesign/plan.md)
 - **Scope**: FE / Docs
-- **Status**: In Progress
+- **Status**: Done
 
 > 本ファイルは `plan.md` の「実装手順（Implementation Steps）」を
 > 実際の作業単位に分解した **2階層のチェックリスト** です。

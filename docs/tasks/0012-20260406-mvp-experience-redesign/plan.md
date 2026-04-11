@@ -3,7 +3,7 @@
 - **Date**: 2026-04-06
 - **Owner**: @tujing
 - **Scope**: FE / Docs
-- **Status**: Draft
+- **Status**: Approved
 
 ## 1. 背景 / 目的（Context & Goals）
 
