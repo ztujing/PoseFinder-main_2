@@ -1,14 +1,13 @@
-// 目的: セッション詳細で動画再生とPose情報を表示し、同期オーバーレイを提供する。
+// 目的: セッション詳細で動画再生を主役にしつつ、Pose同期表示と補助情報を整理して表示する。
 // 入出力: `SessionDetailViewModel` の状態を表示する。
 // 依存: AVKit, SessionDetailViewModel, PosePreviewView。
-// 副作用: 再生の開始/停止、タイムオブザーバの制御。
+// 副作用: 再生の停止、タイムオブザーバの制御。
 
 import AVKit
 import SwiftUI
 
 struct SessionDetailView: View {
     @StateObject private var viewModel: SessionDetailViewModel
-    @State private var isVideoPlaying = false
 
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -32,24 +31,22 @@ struct SessionDetailView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
+
+                summarySection
                 videoSection
-                poseSection
-                metadataSection
+                poseFallbackSection
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
         .accessibilityIdentifier("session.detail.root")
         .navigationTitle("セッション詳細")
-        
-        
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
             viewModel.player?.pause()
             viewModel.stopTimeObserver()
         }
         .onAppear {
-            print("SessionDetailView onAppear at \(Date())")
             viewModel.reloadSessionWithDelay()
             viewModel.startTimeObserverIfNeeded()
         }
@@ -58,12 +55,26 @@ struct SessionDetailView: View {
     // --- Sections ---
 
     @ViewBuilder
+    private var summarySection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("撮影日時")
+                    .fontWeight(.semibold)
+                Spacer()
+                Text(dateFormatter.string(from: viewModel.session.createdAt))
+                    .foregroundStyle(.secondary)
+            }
+            .font(.subheadline)
+        }
+    }
+
+    @ViewBuilder
     private var videoSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("動画")
                 .font(.title3)
                 .fontWeight(.semibold)
-            
+
             // 動画プレイヤと同期Poseを重ねて表示する。
             if let player = viewModel.player {
                 GeometryReader { geometry in
@@ -71,12 +82,7 @@ struct SessionDetailView: View {
                         VideoPlayer(player: player)
                             .frame(width: geometry.size.width, height: geometry.size.height)
                             .accessibilityIdentifier("session.detail.videoPlayer")
-                            .onAppear {
-                                if !isVideoPlaying {
-                                    player.play()
-                                    isVideoPlaying = true
-                                }
-                            }
+
                         if let frame = viewModel.currentPoseFrame {
                             PosePreviewView(
                                 poseFrame: frame,
@@ -91,6 +97,15 @@ struct SessionDetailView: View {
                 .frame(height: 240)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .clipped()
+
+                Button {
+                    player.play()
+                } label: {
+                    Label("再生", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("session.detail.playButton")
             } else {
                 Text("動画ファイルが見つかりません。")
                     .foregroundStyle(.secondary)
@@ -99,117 +114,39 @@ struct SessionDetailView: View {
     }
 
     @ViewBuilder
-    private var poseSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-
-            Text("Pose プレビュー")
-                .font(.title3)
-                .fontWeight(.semibold)
-
-            // 同期フレームがあればそれを優先し、なければ静的プレビューを表示する。
-            if let frame = viewModel.currentPoseFrame ?? viewModel.posePreview {
-                GeometryReader { geometry in
-                    PosePreviewView(
-                        poseFrame: frame,
-                        aspectRatioSize: viewModel.player?.currentItem?.presentationSize ?? viewModel.session.video?.size
-                    )
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .clipped()
-                        .accessibilityIdentifier("session.detail.posePreview")
-                }
-                .frame(height: 240)
-            } else if let error = viewModel.errorMessage {
-                Text(error)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("Pose データが見つかりません。")
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var metadataSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
-
-            Text("メタ情報")
-                .font(.title3)
-                .fontWeight(.semibold)
-
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text("セッションID")
-                        .fontWeight(.semibold)
-                    Spacer()
-                    Text(viewModel.session.id)
-                }
-                HStack {
-                    Text("作成日時")
-                        .fontWeight(.semibold)
-                    Spacer()
-                    Text(dateFormatter.string(from: viewModel.session.createdAt))
-                }
-            }
-
-            if let video = viewModel.session.video {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("動画ファイル")
-                        .fontWeight(.semibold)
-                    metadataRow(label: "ファイル名", value: video.fileName)
-                    metadataRow(label: "コーデック", value: video.codec)
-                    if let size = video.size {
-                        metadataRow(label: "解像度", value: "\(Int(size.width)) x \(Int(size.height))")
-                    }
-                    if let fps = video.fps {
-                        metadataRow(label: "FPS", value: String(format: "%.1f", fps))
-                    }
-                    if let bytes = video.fileSizeBytes {
-                        metadataRow(label: "サイズ", value: ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
-                    }
-                    metadataRow(label: "パス", value: video.url.lastPathComponent)
-                }
-            }
-
-            if let pose = viewModel.session.pose {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Pose ファイル")
-                        .fontWeight(.semibold)
-                    metadataRow(label: "ファイル名", value: pose.fileName)
-                    metadataRow(label: "座標モード", value: pose.coords)
-                    metadataRow(label: "関節セット", value: pose.jointSet)
-                    if let bytes = pose.fileSizeBytes {
-                        metadataRow(label: "サイズ", value: ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
-                    }
-                    metadataRow(label: "パス", value: pose.url.lastPathComponent)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("デバイス")
+    private var poseFallbackSection: some View {
+        if viewModel.player == nil {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Pose プレビュー")
+                    .font(.title3)
                     .fontWeight(.semibold)
-                metadataRow(label: "モデル", value: viewModel.session.device.model)
-                metadataRow(label: "OS", value: viewModel.session.device.os)
-            }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("カメラ")
-                    .fontWeight(.semibold)
-                metadataRow(label: "位置", value: viewModel.session.camera.position)
-                metadataRow(label: "プリセット", value: viewModel.session.camera.preset)
+                // 動画が欠損している場合のみ、Pose確認の代替表示を出す。
+                if let frame = viewModel.currentPoseFrame ?? viewModel.posePreview {
+                    GeometryReader { geometry in
+                        PosePreviewView(
+                            poseFrame: frame,
+                            aspectRatioSize: viewModel.player?.currentItem?.presentationSize ?? viewModel.session.video?.size
+                        )
+                            .frame(width: geometry.size.width, height: geometry.size.height)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipped()
+                            .accessibilityIdentifier("session.detail.posePreview")
+                    }
+                    .frame(height: 240)
+
+                    Text("動画が見つからないため、Poseの静止プレビューを表示しています。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else if let error = viewModel.errorMessage {
+                    Text(error)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Pose データが見つかりません。")
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
 
-    private func metadataRow(label: String, value: String) -> some View {
-        HStack(alignment: .top) {
-            Text(label)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .font(.subheadline)
-                .multilineTextAlignment(.trailing)
-        }
-    }
 }
