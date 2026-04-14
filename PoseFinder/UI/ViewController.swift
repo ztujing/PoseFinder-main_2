@@ -12,6 +12,7 @@
 // 副作用: ファイル保存、通知送信、録画状態の更新。
 
 import AVFoundation
+import AudioToolbox
 import UIKit
 import VideoToolbox
 // 追加
@@ -437,6 +438,248 @@ final class TeacherStudentRatio {
     //    }
 }
 
+final class RecordingFeedbackNotifier {
+    private enum ToneKind {
+        case countdown
+        case recordingStart
+        case recordingEnd
+
+        var frequency: Double {
+            switch self {
+            case .countdown:
+                return 880
+            case .recordingStart:
+                return 1320
+            case .recordingEnd:
+                return 660
+            }
+        }
+
+        var duration: Double {
+            switch self {
+            case .countdown:
+                return 0.08
+            case .recordingStart:
+                return 0.14
+            case .recordingEnd:
+                return 0.2
+            }
+        }
+
+        var fileName: String {
+            switch self {
+            case .countdown:
+                return "recording-countdown-tone.wav"
+            case .recordingStart:
+                return "recording-start-tone.wav"
+            case .recordingEnd:
+                return "recording-end-tone.wav"
+            }
+        }
+    }
+
+    private var tonePlayers: [String: AVAudioPlayer] = [:]
+    private var activeCountdownPlayers: [AVAudioPlayer] = []
+    private var hasConfiguredAudioSession = false
+
+    private var didNotifyRecordingStart = false
+    private var didNotifyRecordingEnd = false
+    private let countdownQueue = DispatchQueue(label: "posefinder.recording.feedback.countdown")
+    private var countdownTimer: DispatchSourceTimer?
+    private var scheduledCountdownSecond = 0
+
+    func resetForNewCountdown() {
+        stopCountdownNotifications()
+        didNotifyRecordingStart = false
+        didNotifyRecordingEnd = false
+    }
+
+    func startCountdownNotifications(totalSeconds: Int) {
+        stopCountdownNotifications()
+        configureAudioSessionIfNeeded()
+
+        let startOffset = totalSeconds - 5
+        guard startOffset >= 0 else { return }
+
+        scheduleCountdownSounds(totalSeconds: totalSeconds)
+        scheduledCountdownSecond = 5
+
+        let timer = DispatchSource.makeTimerSource(queue: countdownQueue)
+        timer.schedule(deadline: .now() + .seconds(startOffset),
+                       repeating: .seconds(1),
+                       leeway: .milliseconds(10))
+        timer.setEventHandler { [weak self] in
+            guard let self else { return }
+            guard self.scheduledCountdownSecond >= 1 else {
+                self.stopCountdownNotifications()
+                return
+            }
+
+            let second = self.scheduledCountdownSecond
+            self.scheduledCountdownSecond -= 1
+            DispatchQueue.main.async {
+                if (1...5).contains(second) {
+                    AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+                }
+            }
+        }
+        countdownTimer = timer
+        timer.resume()
+    }
+
+    func stopCountdownNotifications() {
+        countdownTimer?.setEventHandler {}
+        countdownTimer?.cancel()
+        countdownTimer = nil
+        scheduledCountdownSecond = 0
+        activeCountdownPlayers.forEach { player in
+            player.stop()
+            player.currentTime = 0
+        }
+        activeCountdownPlayers.removeAll()
+    }
+
+    func notifyRecordingStartIfNeeded() {
+        guard !didNotifyRecordingStart else { return }
+        didNotifyRecordingStart = true
+        play(kind: .recordingStart)
+    }
+
+    func notifyRecordingEndIfNeeded() {
+        guard !didNotifyRecordingEnd else { return }
+        didNotifyRecordingEnd = true
+        play(kind: .recordingEnd)
+    }
+
+    private func play(kind: ToneKind) {
+        configureAudioSessionIfNeeded()
+        playTone(kind: kind)
+        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+    }
+
+    private func scheduleCountdownSounds(totalSeconds: Int) {
+        do {
+            let toneURL = try makeToneFileIfNeeded(kind: .countdown)
+            let players = try (0..<5).map { _ -> AVAudioPlayer in
+                let player = try AVAudioPlayer(contentsOf: toneURL)
+                player.volume = 1.0
+                player.prepareToPlay()
+                return player
+            }
+
+            guard let baseTime = players.first?.deviceCurrentTime else {
+                return
+            }
+            let leadTime = 0.12
+            for (index, second) in stride(from: 5, through: 1, by: -1).enumerated() {
+                let delay = max(0.0, Double(totalSeconds - second))
+                let scheduledTime = baseTime + leadTime + delay
+                let player = players[index]
+                player.currentTime = 0
+                player.play(atTime: scheduledTime)
+            }
+            activeCountdownPlayers = players
+        } catch {
+            print("Recording feedback countdown scheduling failed: \(error)")
+        }
+    }
+
+    private func configureAudioSessionIfNeeded() {
+        guard !hasConfiguredAudioSession else { return }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .mixWithOthers])
+            try session.overrideOutputAudioPort(.speaker)
+            try session.setActive(true)
+            hasConfiguredAudioSession = true
+        } catch {
+            print("Recording feedback audio session setup failed: \(error)")
+        }
+    }
+
+    private func playTone(kind: ToneKind) {
+        if let player = tonePlayers[kind.fileName] {
+            player.currentTime = 0
+            player.play()
+            return
+        }
+
+        do {
+            let toneURL = try makeToneFileIfNeeded(kind: kind)
+            let player = try AVAudioPlayer(contentsOf: toneURL)
+            player.volume = 1.0
+            player.prepareToPlay()
+            tonePlayers[kind.fileName] = player
+            player.play()
+        } catch {
+            print("Recording feedback tone setup failed: \(error)")
+        }
+    }
+
+    private func makeToneFileIfNeeded(kind: ToneKind) throws -> URL {
+        let fileURL = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(kind.fileName)
+        if FileManager.default.fileExists(atPath: fileURL.path) {
+            return fileURL
+        }
+
+        let sampleRate: Double = 44100
+        let amplitude: Double = 0.45
+        let sampleCount = Int(sampleRate * kind.duration)
+        var pcmData = Data(capacity: sampleCount * MemoryLayout<Int16>.size)
+
+        // 短い正弦波PCMを生成して、通知用のWAVデータを作る。
+        for index in 0..<sampleCount {
+            let time = Double(index) / sampleRate
+            let sample = sin(2.0 * Double.pi * kind.frequency * time) * amplitude
+            var intSample = Int16(max(-1.0, min(1.0, sample)) * Double(Int16.max))
+            pcmData.append(Data(bytes: &intSample, count: MemoryLayout<Int16>.size))
+        }
+
+        let wavData = buildWavData(pcmData: pcmData, sampleRate: Int(sampleRate), channels: 1, bitsPerSample: 16)
+        try wavData.write(to: fileURL, options: .atomic)
+        return fileURL
+    }
+
+    private func buildWavData(pcmData: Data, sampleRate: Int, channels: Int, bitsPerSample: Int) -> Data {
+        let byteRate = sampleRate * channels * bitsPerSample / 8
+        let blockAlign = channels * bitsPerSample / 8
+        let dataSize = pcmData.count
+        let chunkSize = 36 + dataSize
+        var data = Data()
+
+        func appendString(_ value: String) {
+            data.append(contentsOf: value.utf8)
+        }
+
+        func appendUInt32(_ value: UInt32) {
+            var littleEndian = value.littleEndian
+            data.append(Data(bytes: &littleEndian, count: MemoryLayout<UInt32>.size))
+        }
+
+        func appendUInt16(_ value: UInt16) {
+            var littleEndian = value.littleEndian
+            data.append(Data(bytes: &littleEndian, count: MemoryLayout<UInt16>.size))
+        }
+
+        appendString("RIFF")
+        appendUInt32(UInt32(chunkSize))
+        appendString("WAVE")
+        appendString("fmt ")
+        appendUInt32(16)
+        appendUInt16(1)
+        appendUInt16(UInt16(channels))
+        appendUInt32(UInt32(sampleRate))
+        appendUInt32(UInt32(byteRate))
+        appendUInt16(UInt16(blockAlign))
+        appendUInt16(UInt16(bitsPerSample))
+        appendString("data")
+        appendUInt32(UInt32(dataSize))
+        data.append(pcmData)
+
+        return data
+    }
+}
+
 class ViewController: UIViewController {
     private enum RecordingState {
         case idle
@@ -509,6 +752,8 @@ class ViewController: UIViewController {
     private var autoStartTimeoutTimer: Timer?
     private var audioMeterTimer: Timer?
     private var audioMeterRecorder: AVAudioRecorder?
+    private let recordingFeedbackNotifier = RecordingFeedbackNotifier()
+    private var countdownEndTime: Date?
     private var remainingCountdownSeconds = 0
     private var hasStartedByTrigger = false
     private var hasAutoStartTimedOut = false
@@ -737,9 +982,12 @@ class ViewController: UIViewController {
     }
 
     @objc private func handlePlaybackDidFinish(_ notification: Notification) {
+        recordingFeedbackNotifier.stopCountdownNotifications()
+        recordingFeedbackNotifier.notifyRecordingEndIfNeeded()
         stopAutoStartMonitoring()
         startCountdownTimer?.invalidate()
         startCountdownTimer = nil
+        countdownEndTime = nil
         recordingState = .stopping
         shouldMarkSessionIncomplete = false
         stopRecordingSession()
@@ -749,9 +997,11 @@ class ViewController: UIViewController {
         guard !hasRequestedSessionCancellation else { return }
         hasRequestedSessionCancellation = true
         isRecordingSessionActive = false
+        recordingFeedbackNotifier.stopCountdownNotifications()
         stopAutoStartMonitoring()
         startCountdownTimer?.invalidate()
         startCountdownTimer = nil
+        countdownEndTime = nil
         recordingSessionManager.cancel()
         player?.pause()
         shouldMarkSessionIncomplete = false
@@ -772,9 +1022,11 @@ class ViewController: UIViewController {
     }
 
     override func viewWillDisappear(_ animated: Bool) {
+        recordingFeedbackNotifier.stopCountdownNotifications()
         stopAutoStartMonitoring()
         startCountdownTimer?.invalidate()
         startCountdownTimer = nil
+        countdownEndTime = nil
         if isRecordingSessionActive && !hasRequestedSessionCancellation && recordingState == .recording {
             stopRecordingSession()
         }
@@ -1198,10 +1450,13 @@ private extension ViewController {
     func beginStartCountdown() {
         guard recordingState == .idle else { return }
         recordingState = .countdown
+        recordingFeedbackNotifier.resetForNewCountdown()
         hasStartedByTrigger = false
         hasAutoStartTimedOut = false
         showPendingScoreLabel(subtitle: "開始待機中")
         remainingCountdownSeconds = startCountdownDurationSeconds
+        countdownEndTime = Date().addingTimeInterval(TimeInterval(startCountdownDurationSeconds))
+        recordingFeedbackNotifier.startCountdownNotifications(totalSeconds: startCountdownDurationSeconds)
         manualStartButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.9)
         startCountdownLabel.isHidden = false
         manualStartButton.isHidden = false
@@ -1215,23 +1470,33 @@ private extension ViewController {
         updateAutoStartControlVisibility()
         updateBodyRatioStatusLabel(message: nil, textColor: UIColor.white.withAlphaComponent(0.92))
         startCountdownTimer?.invalidate()
-        startCountdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        startCountdownTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             self?.tickStartCountdown()
         }
+        startCountdownTimer?.tolerance = 0.02
         if showsAdvancedStartControls {
             startAutoStartMonitoringIfNeeded()
         }
     }
 
     func tickStartCountdown() {
-        remainingCountdownSeconds -= 1
+        guard let countdownEndTime else { return }
+
+        // 終了時刻との差分から残り秒を算出し、処理負荷によるテンポ揺れを抑える。
+        let secondsLeft = max(0, Int(ceil(countdownEndTime.timeIntervalSinceNow)))
+        if secondsLeft != remainingCountdownSeconds {
+            remainingCountdownSeconds = secondsLeft
+        }
+
         if remainingCountdownSeconds <= 0 {
             if autoStartSwitch.isOn && hasAutoStartTimedOut {
                 startCountdownTimer?.invalidate()
                 startCountdownTimer = nil
+                self.countdownEndTime = nil
                 startCountdownLabel.text = "手動で開始してください"
                 return
             }
+            self.countdownEndTime = nil
             beginRecordingFromTrigger(.countdown)
             return
         }
@@ -1251,9 +1516,11 @@ private extension ViewController {
         } else {
             showPendingScoreLabel(subtitle: "計測中")
         }
+        recordingFeedbackNotifier.stopCountdownNotifications()
         stopAutoStartMonitoring()
         startCountdownTimer?.invalidate()
         startCountdownTimer = nil
+        countdownEndTime = nil
         startCountdownLabel.isHidden = true
         manualStartButton.isHidden = true
         startHintLabel.isHidden = true
@@ -1269,6 +1536,7 @@ private extension ViewController {
         applyResolvedRatioForCurrentMenu()
         player?.seek(to: .zero)
         player?.play()
+        recordingFeedbackNotifier.notifyRecordingStartIfNeeded()
         startRecordingSession()
         print("Recording started by trigger: \(source)")
     }
