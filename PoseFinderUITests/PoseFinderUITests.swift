@@ -32,8 +32,12 @@ final class PoseFinderUITests: XCTestCase {
         let sessionDetailRoot = element("session.detail.root")
         XCTAssertTrue(sessionDetailRoot.waitForExistence(timeout: 15))
 
-        let posePreview = element("session.detail.posePreview")
-        XCTAssertTrue(posePreview.waitForExistence(timeout: 10))
+        let playButton = element("session.detail.playButton")
+        XCTAssertTrue(playButton.waitForExistence(timeout: 10))
+        playButton.tap()
+
+        let syncedPoseOverlay = element("session.detail.syncedPoseOverlay")
+        XCTAssertTrue(syncedPoseOverlay.waitForExistence(timeout: 10))
     }
 
     private func launchApp(with arguments: [String]) {
