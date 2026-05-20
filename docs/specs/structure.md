@@ -76,8 +76,10 @@ TrainingMenuDataSource (Protocol)
 - `PoseFinder/App/ViewModels/HomeViewModel.swift` は `TrainingMenuRepository` を `@StateObject` として保持
 - 詳細画面は `TrainingMenuDetailViewModel` が `videoURL()` で動画を提供
 
-ローカル設定ファイルは `Resources/training-menus.json` に格納され、
-アプリ初回起動時に `Documents/PoseFinderTrainingMenus/` にコピーされる。
+ローカル設定ファイルは `Resources/training-menus.json` に格納される。
+アプリ起動時にバンドル内の `training-menus.json` と `.mp4` を
+`Documents/PoseFinderTrainingMenus/` に置き換えコピーし、素材更新後の実機確認でも
+古いメニュー定義や同名動画が残らないようにする。
 
 将来のリモート実装では `TrainingMenuRemoteDataSource` を追加し、
 `TrainingMenuRepository` の初期化時にデータソースを差し替えるだけで良い。
@@ -92,8 +94,17 @@ TrainingMenuDataSource (Protocol)
 
 - `video.mp4`: H.264 で保存されたユーザー動画
 - `pose.ndjson`: 1行=1フレームの Pose（JSON Lines）
-- `session.json`: セッションメタ情報（スキーマバージョン、端末/カメラ、動画情報 等）
+- `session.json`: セッションメタ情報（スキーマバージョン、端末/カメラ、動画情報、録画元メニュー情報 等）
 - `.session_incomplete`: セッション未完了マーカー（正常終了時に削除）
+
+`session.json` の `trainingMenu` は任意項目として保存する。録画元メニューID、
+教師バージョン、教師動画ファイル名を保持し、セッション詳細ではこの情報から
+`Documents/PoseFinderTrainingMenus/videos/`、bundle `videos/`、bundle root の順で
+お手本動画を解決する。
+
+録画画面の先生動画も同じ `videoFileName` を使う。`ViewController` は
+`RecordingSessionContainerView` から受け取った教師動画ファイル名を優先し、
+未指定時のみメニューIDから既定ファイル名を補完する。
 
 ### 3.3 `sessionId` 形式
 

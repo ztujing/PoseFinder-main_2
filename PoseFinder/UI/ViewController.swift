@@ -774,6 +774,7 @@ class ViewController: UIViewController {
     private var currentResolvedRatioSnapshot: TeacherStudentRatioSnapshot = .default
     var recordingMenuID: String?
     var recordingTeacherVersion: Int = 1
+    var recordingTeacherVideoFileName: String?
     
     //teacherScaledPoseプロパティを追加
     var teacherPose: Pose = Pose()
@@ -849,7 +850,11 @@ class ViewController: UIViewController {
     
     private func setupAndBeginCapturingMovieFrames() {
         NotificationCenter.default.removeObserver(self, name: .AVPlayerItemDidPlayToEndTime, object: nil)
-        let asset = AVAsset(url: Bundle.main.url(forResource: "traning", withExtension: "mp4")!)
+        guard let teacherVideoURL = resolveRecordingTeacherVideoURL() else {
+            print("Teacher video URL missing for menuID=\(recordingMenuID ?? "nil") fileName=\(recordingTeacherVideoFileName ?? "nil")")
+            return
+        }
+        let asset = AVAsset(url: teacherVideoURL)
         let composition = AVVideoComposition(asset: asset, applyingCIFiltersWithHandler: { [self] request in
             //          print("test")
             //          let source = request.sourceImage.clampedToExtent()
@@ -935,11 +940,38 @@ class ViewController: UIViewController {
 
     }
 
+    private func resolveRecordingTeacherVideoURL() -> URL? {
+        let resolvedFileName = recordingTeacherVideoFileName ?? defaultTeacherVideoFileName(for: recordingMenuID)
+        guard let fileName = resolvedFileName else {
+            return Bundle.main.url(forResource: "traning", withExtension: "mp4")
+        }
+
+        if let url = TrainingMenuRepository().resolveVideoURL(for: fileName) {
+            return url
+        }
+
+        return Bundle.main.url(forResource: "traning", withExtension: "mp4")
+    }
+
+    private func defaultTeacherVideoFileName(for menuID: String?) -> String? {
+        switch menuID {
+        case "squat":
+            return "squat.mp4"
+        case "plank":
+            return "plank.mp4"
+        default:
+            return nil
+        }
+    }
+
     private func startRecordingSession() {
         guard !isRecordingSessionActive else { return }
         do {
             try recordingSessionManager.start(cameraPosition: videoCapture.cameraPostion,
-                                              preset: videoCapture.captureSession.sessionPreset)
+                                              preset: videoCapture.captureSession.sessionPreset,
+                                              menuID: recordingMenuID,
+                                              teacherVersion: recordingTeacherVersion,
+                                              teacherVideoFileName: recordingTeacherVideoFileName)
             isRecordingSessionActive = true
             hasRequestedSessionCancellation = false
             recordingState = .recording

@@ -44,4 +44,17 @@ final class TrainingMenuRepository {
     func getVideoURL(for fileName: String) -> URL? {
         dataSource.getVideoURL(for: fileName)
     }
+
+    /// Documents 優先で、見つからない場合は bundle 内のお手本動画を解決する。
+    func resolveVideoURL(for fileName: String) -> URL? {
+        if let documentsURL = getVideoURL(for: fileName) {
+            return documentsURL
+        }
+
+        if let bundleVideoURL = Bundle.main.url(forResource: fileName, withExtension: nil, subdirectory: "videos") {
+            return bundleVideoURL
+        }
+
+        return Bundle.main.url(forResource: fileName, withExtension: nil)
+    }
 }

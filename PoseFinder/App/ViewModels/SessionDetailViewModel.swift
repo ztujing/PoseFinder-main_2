@@ -12,9 +12,11 @@ final class SessionDetailViewModel: ObservableObject {
     @Published private(set) var currentPoseFrame: PoseFrame?
     @Published var errorMessage: String?
     @Published var player: AVPlayer?
+    @Published var referencePlayer: AVPlayer?
     @Published var isReloading: Bool = false
 
     private let repository: RecordingSessionRepository
+    private let trainingMenuRepository: TrainingMenuRepository
     private let poseLoadQueue = DispatchQueue(label: "SessionDetailViewModel.poseLoadQueue", qos: .userInitiated)
     private var poseFrameIndex: RecordingSessionRepository.PoseFrameIndex?
     private var poseFrameCache: [Int: PoseFrame] = [:]
@@ -23,14 +25,17 @@ final class SessionDetailViewModel: ObservableObject {
     private var requestedPoseFrameIndex: Int?
     private var timeObserverToken: Any?
 
-    init(session: RecordingSession, repository: RecordingSessionRepository = RecordingSessionRepository()) {
+    init(session: RecordingSession,
+         repository: RecordingSessionRepository = RecordingSessionRepository(),
+         trainingMenuRepository: TrainingMenuRepository = TrainingMenuRepository()) {
         self.session = session
         self.repository = repository
-        if let videoURL = session.videoURL {
-            self.player = AVPlayer(url: videoURL)
-        } else {
-            self.player = nil
-        }
+        self.trainingMenuRepository = trainingMenuRepository
+        self.player = Self.makePlayer(for: session.videoURL)
+        self.referencePlayer = Self.makeReferencePlayer(
+            for: session,
+            trainingMenuRepository: trainingMenuRepository
+        )
         loadPoseFrames(for: session)
         reloadSession()
     }
@@ -65,7 +70,18 @@ final class SessionDetailViewModel: ObservableObject {
                     }
                     print("[SessionDetailViewModel] reload succeeded for \(refreshed.id) at \(Date()) video:\(refreshed.video != nil) pose:\(refreshed.pose != nil)")
                     let oldPoseURL = self.session.poseURL
+                    let oldVideoURL = self.session.videoURL
+                    let oldReferenceFileName = self.session.trainingMenu?.teacherVideoFileName
                     self.session = refreshed
+                    if oldVideoURL != refreshed.videoURL {
+                        self.player = Self.makePlayer(for: refreshed.videoURL)
+                    }
+                    if oldReferenceFileName != refreshed.trainingMenu?.teacherVideoFileName {
+                        self.referencePlayer = Self.makeReferencePlayer(
+                            for: refreshed,
+                            trainingMenuRepository: self.trainingMenuRepository
+                        )
+                    }
                     if oldPoseURL != refreshed.poseURL {
                         self.posePreview = nil
                         self.currentPoseFrame = nil
@@ -219,5 +235,19 @@ final class SessionDetailViewModel: ObservableObject {
             return frame
         }
         return nil
+    }
+
+    private static func makePlayer(for url: URL?) -> AVPlayer? {
+        guard let url else { return nil }
+        return AVPlayer(url: url)
+    }
+
+    private static func makeReferencePlayer(for session: RecordingSession,
+                                            trainingMenuRepository: TrainingMenuRepository) -> AVPlayer? {
+        guard let fileName = session.trainingMenu?.teacherVideoFileName,
+              let url = trainingMenuRepository.resolveVideoURL(for: fileName) else {
+            return nil
+        }
+        return AVPlayer(url: url)
     }
 }

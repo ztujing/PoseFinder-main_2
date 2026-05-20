@@ -79,6 +79,12 @@ final class RecordingSessionManager {
             let coords: String
         }
 
+        struct TrainingMenu: Codable {
+            let id: String
+            let teacherVersion: Int
+            let teacherVideoFileName: String?
+        }
+
         let schemaVersion: Int
         let sessionId: String
         let createdAt: String
@@ -86,6 +92,7 @@ final class RecordingSessionManager {
         let camera: Camera
         var video: Video
         let pose: PoseInfo
+        let trainingMenu: TrainingMenu?
     }
 
     private final class PoseNDJSONWriter {
@@ -164,7 +171,11 @@ final class RecordingSessionManager {
 
     // MARK: - Public API
 
-    func start(cameraPosition: AVCaptureDevice.Position, preset: AVCaptureSession.Preset) throws {
+    func start(cameraPosition: AVCaptureDevice.Position,
+               preset: AVCaptureSession.Preset,
+               menuID: String? = nil,
+               teacherVersion: Int = 1,
+               teacherVideoFileName: String? = nil) throws {
         guard options.isRecordingEnabled else { return }
 
         try queue.sync {
@@ -181,7 +192,10 @@ final class RecordingSessionManager {
 
             let metadata = makeMetadata(sessionId: sessionId,
                                         cameraPosition: cameraPosition,
-                                        preset: preset)
+                                        preset: preset,
+                                        menuID: menuID,
+                                        teacherVersion: teacherVersion,
+                                        teacherVideoFileName: teacherVideoFileName)
             var poseWriter: PoseNDJSONWriter? = nil
             if options.isPoseNDJSONEnabled {
                 let poseURL = directory.appendingPathComponent(Constants.poseFilename)
@@ -337,7 +351,10 @@ final class RecordingSessionManager {
 
     private func makeMetadata(sessionId: String,
                               cameraPosition: AVCaptureDevice.Position,
-                              preset: AVCaptureSession.Preset) -> SessionMetadata {
+                              preset: AVCaptureSession.Preset,
+                              menuID: String?,
+                              teacherVersion: Int,
+                              teacherVideoFileName: String?) -> SessionMetadata {
         let device = SessionMetadata.Device(
             model: UIDevice.current.model,
             os: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"
@@ -357,6 +374,13 @@ final class RecordingSessionManager {
             jointSet: Constants.poseJointSet,
             coords: Constants.poseCoords
         )
+        let trainingMenu = menuID.map {
+            SessionMetadata.TrainingMenu(
+                id: $0,
+                teacherVersion: teacherVersion,
+                teacherVideoFileName: teacherVideoFileName
+            )
+        }
         return SessionMetadata(
             schemaVersion: 1,
             sessionId: sessionId,
@@ -364,7 +388,8 @@ final class RecordingSessionManager {
             device: device,
             camera: camera,
             video: video,
-            pose: pose
+            pose: pose,
+            trainingMenu: trainingMenu
         )
     }
 

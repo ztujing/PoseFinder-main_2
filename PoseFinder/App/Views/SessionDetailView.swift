@@ -33,6 +33,7 @@ struct SessionDetailView: View {
                 }
 
                 summarySection
+                referenceVideoSection
                 videoSection
                 poseFallbackSection
             }
@@ -44,6 +45,7 @@ struct SessionDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
             viewModel.player?.pause()
+            viewModel.referencePlayer?.pause()
             viewModel.stopTimeObserver()
         }
         .onAppear {
@@ -69,9 +71,38 @@ struct SessionDetailView: View {
     }
 
     @ViewBuilder
+    private var referenceVideoSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("お手本動画")
+                .font(.title3)
+                .fontWeight(.semibold)
+
+            if let player = viewModel.referencePlayer {
+                VideoPlayer(player: player)
+                    .frame(height: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .clipped()
+                    .accessibilityIdentifier("session.detail.referenceVideoPlayer")
+
+                Button {
+                    player.play()
+                } label: {
+                    Label("お手本を再生", systemImage: "play.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("session.detail.referencePlayButton")
+            } else {
+                Text("このセッションのお手本動画が見つかりません。")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
     private var videoSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("動画")
+            Text("録画動画")
                 .font(.title3)
                 .fontWeight(.semibold)
 

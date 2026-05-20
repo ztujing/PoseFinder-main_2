@@ -1,6 +1,6 @@
 # PoseFinder: UI/UX（画面・体験仕様）
 
-- **最終更新日**: 2026-04-13
+- **最終更新日**: 2026-05-19
 - **正本**: `docs/specs/*`（`docs/archive/specs/*` は参考資料）
 
 ## 1. UI の基本方針
@@ -46,7 +46,7 @@ graph TD
 
 - 実装: `PoseFinder/App/Views/HomeView.swift`
 - 要素:
-  - トレーニングメニューのリスト（現状はサンプルデータ）
+  - トレーニングメニューのリスト（現状はUX評価用にスクワット基礎・プランク基礎の2件）
   - ツールバーに「履歴」導線（セッション一覧へ）
 
 ### 3.2 トレーニングメニュー詳細
@@ -63,6 +63,8 @@ graph TD
 - 実装（橋渡し）: `PoseFinder/App/Views/RecordingSessionContainerView.swift`
 - 実装（本体）: `PoseFinder/UI/ViewController.swift`
 - 期待体験:
+  - 選択メニューの `videoFileName` を先生動画として再生する
+  - 先生動画から検出したPoseを教師Poseとして棒人間オーバーレイに表示する
   - カメラプレビュー + Pose オーバーレイ
   - 録画前の待機導線では「開始までの秒数」と「今すぐ開始」を主情報として表示する
   - カウントダウンは補助導線として残し、ユーザーはいつでも手動開始できる
@@ -85,6 +87,8 @@ graph TD
 
 - 実装: `PoseFinder/App/Views/SessionDetailView.swift`
 - 要素:
+  - 録画元メニューにお手本動画が紐づいている場合、上部に「お手本動画」として表示する
+  - プランクのセッションでは `plank.mp4`、スクワットのセッションでは `squat.mp4` をお手本動画として解決する
   - 動画再生（`VideoPlayer`）を主役に据え、ユーザー操作で再生を開始する
   - 動画領域の下に明示的な「再生」ボタンを表示する
   - 動画再生中は Pose 同期オーバーレイを重ねて振り返れる

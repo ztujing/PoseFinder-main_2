@@ -39,7 +39,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
             if let bundleJSON = Bundle.main.url(forResource: "training-menus", withExtension: "json") {
                 let dest = targetDir.appendingPathComponent("training-menus.json")
-                try copyItemIfMissing(at: dest, from: bundleJSON, fileManager: fileManager)
+                try copyItemReplacingExisting(at: dest, from: bundleJSON, fileManager: fileManager)
             }
 
             let rootVideoURLs = Bundle.main.urls(forResourcesWithExtension: "mp4", subdirectory: nil) ?? []
@@ -47,16 +47,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
             for videoURL in (rootVideoURLs + videosDirectoryURLs) {
                 let dest = targetVideosDir.appendingPathComponent(videoURL.lastPathComponent)
-                try copyItemIfMissing(at: dest, from: videoURL, fileManager: fileManager)
+                try copyItemReplacingExisting(at: dest, from: videoURL, fileManager: fileManager)
             }
         } catch {
             print("[AppDelegate] Failed to copy training resources: \(error)")
         }
     }
 
-    private func copyItemIfMissing(at destinationURL: URL, from sourceURL: URL, fileManager: FileManager) throws {
+    private func copyItemReplacingExisting(at destinationURL: URL, from sourceURL: URL, fileManager: FileManager) throws {
         if fileManager.fileExists(atPath: destinationURL.path) {
-            return
+            try fileManager.removeItem(at: destinationURL)
         }
 
         try fileManager.copyItem(at: sourceURL, to: destinationURL)

@@ -76,7 +76,8 @@ struct TrainingMenuDetailView: View {
                 .foregroundStyle(.secondary)
             NavigationLink {
                 RecordingSessionScreen(menuID: viewModel.menu.id,
-                                       teacherVersion: viewModel.menu.teacherVersion) { session in
+                                       teacherVersion: viewModel.menu.teacherVersion,
+                                       teacherVideoFileName: viewModel.menu.videoFileName) { session in
                     DispatchQueue.main.async {
                         handleRecordingCompleted(session)
                     }

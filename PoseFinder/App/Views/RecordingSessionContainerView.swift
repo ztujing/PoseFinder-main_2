@@ -53,10 +53,12 @@ enum RecordingSessionNotificationUserInfoKey {
 struct RecordingSessionContainerView: UIViewControllerRepresentable {
     let menuID: String?
     let teacherVersion: Int
+    let teacherVideoFileName: String?
 
-    init(menuID: String? = nil, teacherVersion: Int = 1) {
+    init(menuID: String? = nil, teacherVersion: Int = 1, teacherVideoFileName: String? = nil) {
         self.menuID = menuID
         self.teacherVersion = teacherVersion
+        self.teacherVideoFileName = teacherVideoFileName
     }
 
     func makeUIViewController(context: Context) -> UIViewController {
@@ -65,6 +67,7 @@ struct RecordingSessionContainerView: UIViewControllerRepresentable {
         if let controller = storyboard.instantiateViewController(withIdentifier: "ViewController") as? ViewController {
             controller.recordingMenuID = menuID
             controller.recordingTeacherVersion = teacherVersion
+            controller.recordingTeacherVideoFileName = teacherVideoFileName
             return controller
         }
 
@@ -88,19 +91,26 @@ struct RecordingSessionScreen: View {
     private let completionRetryDelay: TimeInterval = 0.25
     private let menuID: String?
     private let teacherVersion: Int
+    private let teacherVideoFileName: String?
 
     let onCompleted: (RecordingSession) -> Void
 
     init(menuID: String? = nil,
          teacherVersion: Int = 1,
+         teacherVideoFileName: String? = nil,
          onCompleted: @escaping (RecordingSession) -> Void = { _ in }) {
         self.menuID = menuID
         self.teacherVersion = teacherVersion
+        self.teacherVideoFileName = teacherVideoFileName
         self.onCompleted = onCompleted
     }
 
     var body: some View {
-        RecordingSessionContainerView(menuID: menuID, teacherVersion: teacherVersion)
+        RecordingSessionContainerView(
+            menuID: menuID,
+            teacherVersion: teacherVersion,
+            teacherVideoFileName: teacherVideoFileName
+        )
             .accessibilityIdentifier("recording.screen.root")
             .ignoresSafeArea()
             .navigationBarBackButtonHidden(true)

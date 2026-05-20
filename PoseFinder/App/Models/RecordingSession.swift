@@ -31,6 +31,12 @@ struct RecordingSession: Identifiable, Hashable {
         let fileSizeBytes: Int64?
     }
 
+    struct TrainingMenuInfo: Hashable {
+        let id: String
+        let teacherVersion: Int
+        let teacherVideoFileName: String?
+    }
+
     let id: String
     let createdAt: Date
     let directoryURL: URL
@@ -38,6 +44,7 @@ struct RecordingSession: Identifiable, Hashable {
     let camera: CameraInfo
     let video: VideoInfo?
     let pose: PoseInfo?
+    let trainingMenu: TrainingMenuInfo?
     let hasIncompleteMarker: Bool
 
     var videoURL: URL? { video?.url }

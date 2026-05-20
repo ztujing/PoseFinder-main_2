@@ -335,6 +335,12 @@ private extension RecordingSessionRepository {
             let coords: String
         }
 
+        struct TrainingMenu: Codable {
+            let id: String
+            let teacherVersion: Int
+            let teacherVideoFileName: String?
+        }
+
         let schemaVersion: Int
         let sessionId: String
         let createdAt: String
@@ -342,6 +348,7 @@ private extension RecordingSessionRepository {
         let camera: Camera
         let video: Video
         let pose: PoseInfo
+        let trainingMenu: TrainingMenu?
     }
 
     func makeSessionsDirectory() throws -> URL {
@@ -446,6 +453,13 @@ private extension RecordingSessionRepository {
             camera: .init(position: metadata.camera.position, preset: metadata.camera.preset),
             video: videoInfo,
             pose: poseInfo,
+            trainingMenu: metadata.trainingMenu.map {
+                .init(
+                    id: $0.id,
+                    teacherVersion: $0.teacherVersion,
+                    teacherVideoFileName: $0.teacherVideoFileName
+                )
+            },
             hasIncompleteMarker: hasIncompleteMarker
         )
     }

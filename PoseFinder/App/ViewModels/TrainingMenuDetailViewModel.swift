@@ -13,14 +13,6 @@ final class TrainingMenuDetailViewModel: ObservableObject {
 
     func videoURL() -> URL? {
         guard let fileName = menu.videoFileName else { return nil }
-        if let url = repository.getVideoURL(for: fileName) {
-            return url
-        }
-
-        if let bundleVideoURL = Bundle.main.url(forResource: fileName, withExtension: nil, subdirectory: "videos") {
-            return bundleVideoURL
-        }
-
-        return Bundle.main.url(forResource: fileName, withExtension: nil)
+        return repository.resolveVideoURL(for: fileName)
     }
 }
