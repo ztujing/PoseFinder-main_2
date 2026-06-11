@@ -683,6 +683,7 @@ final class RecordingFeedbackNotifier {
 class ViewController: UIViewController {
     private enum RecordingState {
         case idle
+        case setup
         case countdown
         case recording
         case stopping
@@ -752,15 +753,26 @@ class ViewController: UIViewController {
     private var autoStartTimeoutTimer: Timer?
     private var audioMeterTimer: Timer?
     private var audioMeterRecorder: AVAudioRecorder?
+    private var audioStartArmedAt: Date?
+    private var audioStartConsecutiveHitCount = 0
     private let recordingFeedbackNotifier = RecordingFeedbackNotifier()
     private var countdownEndTime: Date?
     private var remainingCountdownSeconds = 0
     private var hasStartedByTrigger = false
     private var hasAutoStartTimedOut = false
-    private let startCountdownDurationSeconds = 10
+    private let startCountdownDurationSeconds = 5
     private let autoStartTimeoutSeconds = 8
     private let defaultAutoStartThreshold: Float = 0.35
+    private let defaultHiddenAudioStartThreshold: Float = 0.65
+    private let audioStartArmingDelaySeconds: TimeInterval = 1.5
+    private let audioStartRequiredConsecutiveHits = 3
     private let showsAdvancedStartControls = false
+    private var isAudioStartEnabled: Bool {
+        showsAdvancedStartControls ? autoStartSwitch.isOn : true
+    }
+    private var effectiveAudioStartThreshold: Float {
+        showsAdvancedStartControls ? autoStartThresholdSlider.value : defaultHiddenAudioStartThreshold
+    }
     private var lastScoredStudentPose: Pose?
     private let teacherStudentRatio = TeacherStudentRatio.getInstance()
     private enum RatioResolutionSource {
@@ -934,7 +946,7 @@ class ViewController: UIViewController {
         self.playerView.layer.insertSublayer(playerLayer, at: 0)
 
         self.player.pause()
-        beginStartCountdown()
+        enterCameraSetupMode()
 
 
 
@@ -1092,7 +1104,14 @@ class ViewController: UIViewController {
     }
 
     @objc private func handleManualStartButtonTapped() {
-        beginRecordingFromTrigger(.manual)
+        switch recordingState {
+        case .setup:
+            beginStartCountdown()
+        case .countdown:
+            beginRecordingFromTrigger(.manual)
+        default:
+            break
+        }
     }
 }
 
@@ -1344,7 +1363,7 @@ private extension ViewController {
         startCountdownLabel.isHidden = true
         view.addSubview(startCountdownLabel)
 
-        manualStartButton.setTitle("今すぐ開始", for: .normal)
+        manualStartButton.setTitle("5秒後に開始", for: .normal)
         manualStartButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
         manualStartButton.setTitleColor(.white, for: .normal)
         manualStartButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.9)
@@ -1360,7 +1379,7 @@ private extension ViewController {
         startHintLabel.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         startHintLabel.layer.cornerRadius = 8
         startHintLabel.layer.masksToBounds = true
-        startHintLabel.text = "迷ったら「今すぐ開始」を押してください"
+        startHintLabel.text = "位置を決めたらボタンか声で開始できます"
         startHintLabel.isHidden = true
         view.addSubview(startHintLabel)
 
@@ -1479,8 +1498,38 @@ private extension ViewController {
                                             height: 52)
     }
 
-    func beginStartCountdown() {
+    func enterCameraSetupMode() {
         guard recordingState == .idle else { return }
+        recordingState = .setup
+        recordingFeedbackNotifier.resetForNewCountdown()
+        hasStartedByTrigger = false
+        hasAutoStartTimedOut = false
+        showPendingScoreLabel(subtitle: "カメラ位置を調整中")
+        remainingCountdownSeconds = startCountdownDurationSeconds
+        countdownEndTime = nil
+        manualStartButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.9)
+        manualStartButton.setTitle("5秒後に開始", for: .normal)
+        startCountdownLabel.text = "カメラ位置を合わせてください"
+        startHintLabel.text = "位置を決めたらボタンか声で開始できます"
+        startCountdownLabel.isHidden = false
+        manualStartButton.isHidden = false
+        startHintLabel.isHidden = false
+        autoStartToggleLabel.isHidden = true
+        autoStartSwitch.isHidden = true
+        autoStartThresholdSlider.isHidden = true
+        autoStartThresholdLabel.isHidden = true
+        autoStartStatusLabel.isHidden = true
+        bodyRatioConfigureButton.isHidden = true
+        bodyRatioStatusLabel.isHidden = true
+        startCountdownTimer?.invalidate()
+        startCountdownTimer = nil
+        updateAutoStartThresholdLabel()
+        updateAutoStartControlVisibility()
+        startAutoStartMonitoringIfNeeded()
+    }
+
+    func beginStartCountdown() {
+        guard recordingState == .setup || recordingState == .idle else { return }
         recordingState = .countdown
         recordingFeedbackNotifier.resetForNewCountdown()
         hasStartedByTrigger = false
@@ -1490,6 +1539,8 @@ private extension ViewController {
         countdownEndTime = Date().addingTimeInterval(TimeInterval(startCountdownDurationSeconds))
         recordingFeedbackNotifier.startCountdownNotifications(totalSeconds: startCountdownDurationSeconds)
         manualStartButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.9)
+        manualStartButton.setTitle("今すぐ開始", for: .normal)
+        startHintLabel.text = "必要なら今すぐ開始できます"
         startCountdownLabel.isHidden = false
         manualStartButton.isHidden = false
         startHintLabel.isHidden = false
@@ -1506,9 +1557,7 @@ private extension ViewController {
             self?.tickStartCountdown()
         }
         startCountdownTimer?.tolerance = 0.02
-        if showsAdvancedStartControls {
-            startAutoStartMonitoringIfNeeded()
-        }
+        startAutoStartMonitoringIfNeeded()
     }
 
     func tickStartCountdown() {
@@ -1611,9 +1660,9 @@ private extension ViewController {
     }
 
     func updateAutoStartControlVisibility() {
-        let shouldShowDetail = showsAdvancedStartControls && autoStartSwitch.isOn && (recordingState == .countdown)
-        autoStartToggleLabel.isHidden = !showsAdvancedStartControls || recordingState != .countdown
-        autoStartSwitch.isHidden = !showsAdvancedStartControls || recordingState != .countdown
+        let shouldShowDetail = showsAdvancedStartControls && autoStartSwitch.isOn && (recordingState == .countdown || recordingState == .setup)
+        autoStartToggleLabel.isHidden = !showsAdvancedStartControls || (recordingState != .countdown && recordingState != .setup)
+        autoStartSwitch.isHidden = !showsAdvancedStartControls || (recordingState != .countdown && recordingState != .setup)
         autoStartThresholdSlider.isHidden = !shouldShowDetail
         autoStartThresholdLabel.isHidden = !shouldShowDetail
         autoStartStatusLabel.isHidden = !shouldShowDetail
@@ -1623,8 +1672,8 @@ private extension ViewController {
     func startAutoStartMonitoringIfNeeded() {
         stopAutoStartMonitoring()
 
-        guard recordingState == .countdown else { return }
-        guard autoStartSwitch.isOn else {
+        guard recordingState == .setup || recordingState == .countdown else { return }
+        guard isAudioStartEnabled else {
             autoStartStatusLabel.text = nil
             return
         }
@@ -1659,12 +1708,16 @@ private extension ViewController {
         }
 
         autoStartStatusLabel.text = "待機中（音量監視ON）"
+        audioStartArmedAt = Date().addingTimeInterval(audioStartArmingDelaySeconds)
+        audioStartConsecutiveHitCount = 0
         audioMeterTimer = Timer.scheduledTimer(withTimeInterval: 0.12, repeats: true) { [weak self] _ in
             self?.pollAudioLevelAndStartIfNeeded()
         }
-        autoStartTimeoutTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(autoStartTimeoutSeconds),
-                                                     repeats: false) { [weak self] _ in
-            self?.handleAutoStartTimeout()
+        if recordingState == .countdown {
+            autoStartTimeoutTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(autoStartTimeoutSeconds),
+                                                         repeats: false) { [weak self] _ in
+                self?.handleAutoStartTimeout()
+            }
         }
     }
 
@@ -1675,6 +1728,8 @@ private extension ViewController {
         autoStartTimeoutTimer = nil
         audioMeterRecorder?.stop()
         audioMeterRecorder = nil
+        audioStartArmedAt = nil
+        audioStartConsecutiveHitCount = 0
     }
 
     func prepareAudioMeterRecorder() -> Bool {
@@ -1700,17 +1755,24 @@ private extension ViewController {
     }
 
     func pollAudioLevelAndStartIfNeeded() {
-        guard recordingState == .countdown else { return }
-        guard autoStartSwitch.isOn else { return }
+        guard recordingState == .setup || recordingState == .countdown else { return }
+        guard isAudioStartEnabled else { return }
+        guard audioStartArmedAt.map({ Date() >= $0 }) ?? false else { return }
 
         audioMeterRecorder?.updateMeters()
         let power = audioMeterRecorder?.averagePower(forChannel: 0) ?? -160.0
         let normalizedLevel = normalizedAudioLevel(fromDecibel: power)
         let currentPercent = Int((normalizedLevel * 100).rounded())
-        autoStartStatusLabel.text = "音量 \(currentPercent)% / 閾値 \(Int((autoStartThresholdSlider.value * 100).rounded()))%"
+        autoStartStatusLabel.text = "音量 \(currentPercent)% / 閾値 \(Int((effectiveAudioStartThreshold * 100).rounded()))%"
 
-        if normalizedLevel >= autoStartThresholdSlider.value {
-            beginRecordingFromTrigger(.audioThreshold)
+        if normalizedLevel >= effectiveAudioStartThreshold {
+            audioStartConsecutiveHitCount += 1
+        } else {
+            audioStartConsecutiveHitCount = 0
+        }
+
+        if audioStartConsecutiveHitCount >= audioStartRequiredConsecutiveHits && recordingState == .setup {
+            beginStartCountdown()
         }
     }
 
