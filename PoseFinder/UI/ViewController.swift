@@ -763,7 +763,7 @@ class ViewController: UIViewController {
     private let startCountdownDurationSeconds = 5
     private let autoStartTimeoutSeconds = 8
     private let defaultAutoStartThreshold: Float = 0.35
-    private let defaultHiddenAudioStartThreshold: Float = 0.65
+    private let defaultHiddenAudioStartThreshold: Float = 0.60
     private let audioStartArmingDelaySeconds: TimeInterval = 1.5
     private let audioStartRequiredConsecutiveHits = 3
     private let showsAdvancedStartControls = false
