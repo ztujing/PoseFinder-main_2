@@ -97,19 +97,14 @@ struct TrainingMenuDetailView: View {
     }
 
     private var sessionDetailLink: some View {
-        NavigationLink(destination: sessionDetailDestination, isActive: $isShowingSessionDetail) {
-            EmptyView()
-        }
-        .hidden()
-    }
-
-    @ViewBuilder
-    private var sessionDetailDestination: some View {
-        // セッション取得の有無に応じて遷移先を切り替える。
-        if let session = completedSession {
-            SessionDetailView(session: session)
-        } else {
-            EmptyView()
+        Group {
+            if let session = completedSession {
+                NavigationLink(destination: SessionDetailView(session: session),
+                               isActive: $isShowingSessionDetail) {
+                    EmptyView()
+                }
+                .hidden()
+            }
         }
     }
 
