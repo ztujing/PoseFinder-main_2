@@ -1379,7 +1379,7 @@ private extension ViewController {
         startHintLabel.backgroundColor = UIColor.black.withAlphaComponent(0.35)
         startHintLabel.layer.cornerRadius = 8
         startHintLabel.layer.masksToBounds = true
-        startHintLabel.text = "位置を決めたらボタンか声で開始できます"
+        startHintLabel.text = "位置が決まったらボタンか大きめの声で開始できます"
         startHintLabel.isHidden = true
         view.addSubview(startHintLabel)
 
@@ -1504,13 +1504,13 @@ private extension ViewController {
         recordingFeedbackNotifier.resetForNewCountdown()
         hasStartedByTrigger = false
         hasAutoStartTimedOut = false
-        showPendingScoreLabel(subtitle: "カメラ位置を調整中")
+        showPendingScoreLabel(subtitle: "位置合わせ中")
         remainingCountdownSeconds = startCountdownDurationSeconds
         countdownEndTime = nil
         manualStartButton.backgroundColor = UIColor.systemBlue.withAlphaComponent(0.9)
         manualStartButton.setTitle("5秒後に開始", for: .normal)
-        startCountdownLabel.text = "カメラ位置を合わせてください"
-        startHintLabel.text = "位置を決めたらボタンか声で開始できます"
+        startCountdownLabel.text = "全身が入る位置に合わせてください"
+        startHintLabel.text = "位置が決まったらボタンか大きめの声で開始できます"
         startCountdownLabel.isHidden = false
         manualStartButton.isHidden = false
         startHintLabel.isHidden = false
@@ -1534,7 +1534,7 @@ private extension ViewController {
         recordingFeedbackNotifier.resetForNewCountdown()
         hasStartedByTrigger = false
         hasAutoStartTimedOut = false
-        showPendingScoreLabel(subtitle: "開始待機中")
+        showPendingScoreLabel(subtitle: "カウントダウン中")
         remainingCountdownSeconds = startCountdownDurationSeconds
         countdownEndTime = Date().addingTimeInterval(TimeInterval(startCountdownDurationSeconds))
         recordingFeedbackNotifier.startCountdownNotifications(totalSeconds: startCountdownDurationSeconds)

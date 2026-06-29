@@ -16,16 +16,7 @@ struct TrainingMenuDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if let videoURL = viewModel.videoURL() {
-                    VideoPlayer(player: player)
-                        .frame(height: 220)
-                        .cornerRadius(8)
-                        .onAppear {
-                            configureAndPlayVideo(from: videoURL)
-                        }
-                        .onDisappear {
-                            player.pause()
-                        }
-                        .padding(.bottom, 8)
+                    referenceVideoSection(videoURL: videoURL)
                 }
                 headerSection
                 focusSection
@@ -52,6 +43,27 @@ struct TrainingMenuDetailView: View {
         }
     }
 
+    private func referenceVideoSection(videoURL: URL) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("お手本動画")
+                .font(.title3)
+                .fontWeight(.semibold)
+            VideoPlayer(player: player)
+                .frame(height: 220)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .clipped()
+                .onAppear {
+                    configureAndPlayVideo(from: videoURL)
+                }
+                .onDisappear {
+                    player.pause()
+                }
+            Text("撮影前にフォームの流れを確認できます。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     private var focusSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("チェックポイント")
@@ -71,7 +83,7 @@ struct TrainingMenuDetailView: View {
 
     private var navigationSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("準備ができたら撮影を開始しましょう。既存の撮影画面が起動し、Pose 検出と保存処理が行われます。")
+            Text("カメラ位置を合わせたあと、タップまたは大きめの声で5秒カウントダウンを開始します。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             NavigationLink {
@@ -85,13 +97,12 @@ struct TrainingMenuDetailView: View {
                     .navigationTitle("撮影")
                     .navigationBarTitleDisplayMode(.inline)
             } label: {
-                Text("撮影を開始")
+                Label("撮影を開始", systemImage: "camera.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(Capsule().fill(Color.accentColor))
-                    .foregroundStyle(.white)
             }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
             .accessibilityIdentifier("training.startRecording.button")
         }
     }

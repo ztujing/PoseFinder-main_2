@@ -76,6 +76,9 @@ struct SessionDetailView: View {
             Text("お手本動画")
                 .font(.title3)
                 .fontWeight(.semibold)
+            Text("撮影したメニューの基準フォームです。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
             if let player = viewModel.referencePlayer {
                 VideoPlayer(player: player)
@@ -105,6 +108,9 @@ struct SessionDetailView: View {
             Text("録画動画")
                 .font(.title3)
                 .fontWeight(.semibold)
+            Text("自分の録画にPose線を重ねて振り返ります。")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
             // 動画プレイヤと同期Poseを重ねて表示する。
             if let player = viewModel.player {
@@ -132,7 +138,7 @@ struct SessionDetailView: View {
                 Button {
                     player.play()
                 } label: {
-                    Label("再生", systemImage: "play.fill")
+                    Label("録画を再生", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
