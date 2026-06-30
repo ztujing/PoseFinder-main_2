@@ -9,6 +9,9 @@
 import Foundation
 
 class ScaledPoseHelper {
+    private static let poseRuleEvaluator = PoseRuleEvaluator()
+    private static let squatRule = try? PoseRuleLocalDataSource().loadRule(exerciseID: "squat_basic")
+
     var teacherPose = Pose()
     var scaledPose = Pose()
     var studentPose = Pose()
@@ -449,12 +452,30 @@ class ScaledPoseHelper {
         scaledPose.confidence = teacherPose.confidence
         
         totalScore /= 14
+        totalScore = applySquatRuleScoreIfNeeded(baseScore: totalScore)
         print("totalScore",totalScore)
     
         studentPose.score = totalScore
         // 重心を計算して引き算
         
         return (scaledPose,studentPose)
+    }
+
+    /// スクワットルールで角度指標を評価し、既存スコアへ反映する。
+    /// - Parameter baseScore: 関節位置差から算出した既存スコア。
+    /// - Returns: JSONルール評価を反映したスコア。評価不能時は既存スコア。
+    func applySquatRuleScoreIfNeeded(baseScore: Double) -> Double {
+        guard let rule = Self.squatRule,
+              let metrics = squatRuleMetrics(from: studentPose) else {
+            return baseScore
+        }
+
+        let result = Self.poseRuleEvaluator.evaluate(metrics: metrics, rule: rule)
+        if !result.feedbackMessages.isEmpty {
+            print("PoseRule feedback:", result.feedbackMessages.joined(separator: ", "))
+        }
+
+        return max(0.0, min(1.0, baseScore * result.scoreMultiplier))
     }
     
     //add
@@ -541,6 +562,68 @@ class ScaledPoseHelper {
         }
         return nil
     }
-    
-    
+
+    // --- Squat Rule Metrics ---
+
+    /// Poseからスクワット評価用の角度指標を算出する。
+    /// - Parameter pose: 評価対象のPose。
+    /// - Returns: 膝角度と股関節角度。必要な関節が不足する場合は `nil`。
+    func squatRuleMetrics(from pose: Pose) -> PoseRuleMetrics? {
+        guard let kneeAngle = averageAngle(in: pose,
+                                           left: (.leftHip, .leftKnee, .leftAnkle),
+                                           right: (.rightHip, .rightKnee, .rightAnkle)),
+              let hipAngle = averageAngle(in: pose,
+                                          left: (.leftShoulder, .leftHip, .leftKnee),
+                                          right: (.rightShoulder, .rightHip, .rightKnee)) else {
+            return nil
+        }
+
+        return PoseRuleMetrics(kneeAngle: kneeAngle,
+                               hipAngle: hipAngle,
+                               kneeAngleAtBottom: kneeAngle,
+                               hipAngleAtBottom: hipAngle)
+    }
+
+    private func averageAngle(in pose: Pose,
+                              left: (Joint.Name, Joint.Name, Joint.Name),
+                              right: (Joint.Name, Joint.Name, Joint.Name)) -> Double? {
+        let angles = [
+            jointAngle(in: pose, first: left.0, center: left.1, last: left.2),
+            jointAngle(in: pose, first: right.0, center: right.1, last: right.2)
+        ].compactMap { $0 }
+
+        guard !angles.isEmpty else {
+            return nil
+        }
+
+        return angles.reduce(0.0, +) / Double(angles.count)
+    }
+
+    private func jointAngle(in pose: Pose,
+                            first: Joint.Name,
+                            center: Joint.Name,
+                            last: Joint.Name) -> Double? {
+        let firstJoint = pose[first]
+        let centerJoint = pose[center]
+        let lastJoint = pose[last]
+
+        guard firstJoint.isValid, centerJoint.isValid, lastJoint.isValid else {
+            return nil
+        }
+
+        let firstVector = CGPoint(x: firstJoint.position.x - centerJoint.position.x,
+                                  y: firstJoint.position.y - centerJoint.position.y)
+        let lastVector = CGPoint(x: lastJoint.position.x - centerJoint.position.x,
+                                 y: lastJoint.position.y - centerJoint.position.y)
+        let dot = (firstVector.x * lastVector.x) + (firstVector.y * lastVector.y)
+        let firstLength = sqrt((firstVector.x * firstVector.x) + (firstVector.y * firstVector.y))
+        let lastLength = sqrt((lastVector.x * lastVector.x) + (lastVector.y * lastVector.y))
+
+        guard firstLength > 0, lastLength > 0 else {
+            return nil
+        }
+
+        let cosine = max(-1.0, min(1.0, dot / (firstLength * lastLength)))
+        return acos(cosine) * 180.0 / .pi
+    }
 }

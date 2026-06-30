@@ -1,0 +1,56 @@
+{
+  "exercise_id": "squat_basic",
+  "version": "1.0.0",
+  "view": "side",
+  "phases": [
+    {
+      "phase": "start",
+      "conditions": [
+        {"metric": "knee_angle", "operator": "between", "min": 150, "max": 180},
+        {"metric": "hip_angle", "operator": "between", "min": 150, "max": 180}
+      ]
+    },
+    {
+      "phase": "bottom",
+      "conditions": [
+        {"metric": "knee_angle", "operator": "between", "ideal": [35, 55], "acceptable": [30, 70]},
+        {"metric": "hip_angle", "operator": "between", "ideal": [50, 70], "acceptable": [40, 90]}
+      ]
+    },
+    {
+      "phase": "end",
+      "conditions": [
+        {"metric": "knee_angle", "operator": "between", "min": 150, "max": 180}
+      ]
+    }
+  ],
+  "rep_count": {
+    "sequence": ["start", "bottom", "start"],
+    "min_duration_ms": 800,
+    "max_duration_ms": 6000
+  },
+  "quality_rules": [
+    {
+      "rule_id": "too_shallow",
+      "label": "しゃがみが浅いです",
+      "metric": "knee_angle_at_bottom",
+      "operator": "greater_than",
+      "value": 100,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "excessive_forward_tilt",
+      "label": "上体が前に倒れすぎています",
+      "metric": "hip_angle_at_bottom",
+      "operator": "less_than",
+      "value": 40,
+      "severity": "warning"
+    }
+  ],
+  "scoring": {
+    "form": 60,
+    "range_of_motion": 25,
+    "tempo": 10,
+    "stability": 5
+  }
+}

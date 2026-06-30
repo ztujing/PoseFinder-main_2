@@ -1,6 +1,6 @@
 # PoseFinder: Structure（構成・アーキテクチャ）
 
-- **最終更新日**: 2026-04-03
+- **最終更新日**: 2026-06-30
 - **正本**: `docs/specs/*`（`docs/archive/specs/*` は参考資料）
 
 ## 1. リポジトリ構成（要点）
@@ -12,6 +12,8 @@ PoseFinder/                 # iOSアプリ本体
   Utils/                    # 録画・シリアライズ・カメラ補助など
   Pose/                     # Pose 表現・後処理・採点関連（検証実装由来）
   Model/                    # Core ML PoseNet 系（併存、現行 UI 経路外が中心）
+Resources/
+  rules/                    # 運動別の姿勢評価ルールJSON
 docs/
   specs/                    # 仕様の正本
   archive/specs/            # 旧仕様（参考）
@@ -77,9 +79,16 @@ TrainingMenuDataSource (Protocol)
 - 詳細画面は `TrainingMenuDetailViewModel` が `videoURL()` で動画を提供
 
 ローカル設定ファイルは `Resources/training-menus.json` に格納される。
+運動別の姿勢評価ルールは `Resources/rules/*.json` に格納され、Bundle 内では
+`rules/<rule>.json` として読み込む。
 アプリ起動時にバンドル内の `training-menus.json` と `.mp4` を
 `Documents/PoseFinderTrainingMenus/` に置き換えコピーし、素材更新後の実機確認でも
 古いメニュー定義や同名動画が残らないようにする。
+
+スクワットの評価ルールは `PoseRuleLocalDataSource` が Bundle から読み込み、
+`PoseRuleEvaluator` が `knee_angle` / `hip_angle` をフェーズ条件と品質ルールに照合する。
+`ScaledPoseHelper` は既存の教師Pose/生徒Pose比較スコアを計算した後、角度指標が取得できる場合のみ
+ルール評価結果をスコアへ反映する。
 
 将来のリモート実装では `TrainingMenuRemoteDataSource` を追加し、
 `TrainingMenuRepository` の初期化時にデータソースを差し替えるだけで良い。

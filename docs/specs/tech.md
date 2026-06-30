@@ -1,6 +1,6 @@
 # PoseFinder: Tech（技術仕様）
 
-- **最終更新日**: 2026-04-03
+- **最終更新日**: 2026-06-30
 - **正本**: `docs/specs/*`（`docs/archive/specs/*` は参考資料）
 
 ## 1. 対象プラットフォーム / 前提
@@ -37,6 +37,7 @@
   - `pose.ndjson`（JSON Lines / NDJSON）
   - `video.mp4`（H.264）
   - `pose.teacherStudentRatio.v1`（体格補正比率の JSON）
+  - `Resources/rules/*.json`（運動別の姿勢評価ルール）
 
 ## 3. データフォーマット
 
@@ -77,6 +78,8 @@
 
 - **ファイルベース保存**を前提に、セッション構造・スキーマの安定化を優先する
 - 体格補正比率のような小さなローカル設定は `UserDefaults` に集約し、未設定や破損値では既定値へフォールバックする
+- 運動別の姿勢評価ルールは `Resources/rules/*.json` として Bundle に同梱し、`Bundle.main.url(forResource:withExtension:subdirectory:)` で読み込む
+- ルール評価は既存の教師Pose/生徒Pose比較スコアを補助する。ルール読み込みや角度算出に失敗した場合は既存スコアを維持する
 - SwiftUI への移行は段階的に行い、撮影（UIKit）との境界は `UIViewControllerRepresentable` で保つ
 - 仕様変更で挙動が変わる場合は、同一 PR で `docs/specs/*` を更新して整合性を維持する
 
