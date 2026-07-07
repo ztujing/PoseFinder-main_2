@@ -579,9 +579,7 @@ class ScaledPoseHelper {
         }
 
         return PoseRuleMetrics(kneeAngle: kneeAngle,
-                               hipAngle: hipAngle,
-                               kneeAngleAtBottom: kneeAngle,
-                               hipAngleAtBottom: hipAngle)
+                               hipAngle: hipAngle)
     }
 
     private func averageAngle(in pose: Pose,

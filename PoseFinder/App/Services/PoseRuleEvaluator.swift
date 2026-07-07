@@ -105,9 +105,9 @@ final class PoseRuleEvaluator {
         case "hip_angle":
             return metrics.hipAngle
         case "knee_angle_at_bottom":
-            return metrics.kneeAngleAtBottom ?? metrics.kneeAngle
+            return metrics.kneeAngleAtBottom
         case "hip_angle_at_bottom":
-            return metrics.hipAngleAtBottom ?? metrics.hipAngle
+            return metrics.hipAngleAtBottom
         default:
             return nil
         }

@@ -54,4 +54,6 @@
 
 ## 8. 追記/正誤
 
-- なし
+- **バグ**: `ScaledPoseHelper.squatRuleMetrics()` が `kneeAngleAtBottom` / `hipAngleAtBottom` に毎フレームの現在角度をそのまま渡し、かつ `PoseRuleEvaluator.metricValue()` が `knee_angle_at_bottom` / `hip_angle_at_bottom` 未供給時に現在角度へフォールバックしていたため、直立時（膝角度 ≈170°）でも品質ルール `too_shallow`（`knee_angle_at_bottom > 100`）が常時発火し、正しい姿勢でもスコアが減点されていた。
+- **修正**: `squatRuleMetrics()` から `kneeAngleAtBottom` / `hipAngleAtBottom` の引き渡しを削除（`nil` のまま）。`metricValue()` のフォールバック（`?? metrics.kneeAngle` / `?? metrics.hipAngle`）を削除し、bottom系メトリクス未供給時は品質ルールを発火させないようにした。レップの最下点角度を記録する状態管理は未実装のため、bottom系品質ルールは次タスク（レップカウント状態機械）実装まで機能しない。
+- 回帰テスト `PoseFinderTests/PoseRuleEvaluatorTests.swift` を追加。
