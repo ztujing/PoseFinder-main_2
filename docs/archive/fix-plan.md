@@ -1,5 +1,7 @@
 # Poseデータ欠損問題の修正プラン
 
+> **実装済み（2026-07-11時点で `RecordingSessionManager` に反映済み）**: 本ドキュメント記載の修正（`pendingPoses` バッファ、`RepositoryError.emptyPoseFile`）はいずれも実装済みであることを確認済み。参考資料として `docs/archive/` に保管する。
+
 ## 概要
 
 セッション詳細画面で「Poseデータの先頭フレームを読み込めませんでした」エラーが発生する、または `pose.ndjson` ファイルサイズが 0 になる問題を修正する。

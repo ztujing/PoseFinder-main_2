@@ -1,0 +1,61 @@
+# TASKS-0020: お手本動画の横アングル化とプッシュアップメニュー追加
+
+- **Date**: 2026-07-08
+- **Owner**: @tujing
+- **Related PLAN**: [PLAN-0020](plan.md)
+- **Scope**: FE | Docs
+- **Status**: In Progress
+
+> 本ファイルは `plan.md` の「実装手順（Implementation Steps）」を
+> 実際の作業単位に分解した **2階層のチェックリスト** です。
+> 着手条件: 0019のテストpbxproj登録＋push、および 0018（0017内包）のmainマージが完了していること。
+
+## 0. 事前決定（plan.md「承認前に決めること」）
+
+- [x] プッシュアップ採用テイクの決定（0901 / 0300 / 0461）→ **0901（30秒版）**
+- [x] スクワット横動画のトリミング要否の決定 → **トリミングなし**
+- [x] plan.md を Approved に更新（2026-07-11）
+
+## 1. 準備 / セットアップ
+
+- [ ] 先行作業の完了確認
+  - [ ] `PoseRuleEvaluatorTests.swift` が pbxproj に登録され `xcodebuild test` で実行されている
+  - [ ] main が origin/main へ push 済み
+  - [ ] 0018（0017内包）が main へマージ済み
+- [ ] `feature/0020-video-angle-pushup-menu` ブランチ作成
+
+## 2. 実装タスク（Implementation Tasks）
+
+- [ ] 大タスク1: 動画素材の確定と配置
+  - [x] トリミング・再エンコード → 不要（決定: 両動画ともそのまま使用）
+  - [ ] `Resources/videos/squat.mp4` を横アングル版（`~/Desktop/pose_extraction/0001-0571.mp4`）で置き換え
+  - [ ] `Resources/videos/pushup.mp4` を追加（`~/Desktop/0001-0901.mp4` = 30秒版）
+- [ ] 大タスク2: メニュー定義の更新
+  - [ ] `Resources/training-menus.json`: squat に `teacherVersion: 2` を追加
+  - [ ] `Resources/training-menus.json`: pushup エントリ追加（id: `pushup`、文案は draft.md §6 流用、`videoFileName: "pushup.mp4"`）
+- [ ] 大タスク3: Xcode プロジェクト登録
+  - [ ] `pushup.mp4` の PBXFileReference / PBXBuildFile / group / Resources phase 追加（既存 squat.mp4 と同形式）
+  - [ ] `plutil -lint PoseFinder.xcodeproj/project.pbxproj` で構文確認
+
+## 3. テスト / 品質確認
+
+- [ ] `xcodebuild build` 成功、ビルド成果物に `pushup.mp4`・新 `squat.mp4` を確認
+- [ ] `xcodebuild test` で既存ユニットテストがグリーン
+- [ ] 手動確認
+  - [ ] ホームに3メニュー表示、プッシュアップ詳細でお手本動画再生
+  - [ ] スクワット録画で新動画から教師Pose検出・棒人間オーバーレイ表示（横アングルでの検出品質を確認 → Go/No-Go判断）
+  - [ ] teacherVersion 更新によるキャリブレーション再実行の確認
+  - [ ] 旧セッションのセッション詳細表示に影響がないこと
+
+## 4. ドキュメント / レビュー準備
+
+- [ ] `impl-report.md` のドラフト作成
+- [ ] `docs/specs/product.md` / `docs/specs/ui.md` 更新（メニュー3件化）
+- [ ] `docs/tasks/draft.md` へ採用結果を追記
+- [ ] `docs/release-notes.md` 更新
+
+## 5. マージ / アフターケア
+
+- [ ] main へマージ・push
+- [ ] `impl-report.md` を `Done` に更新
+- [ ] フォローアップの整理（正面動画の複数アングル対応、pushup_rule.json、メニューID連動ルール切替、レップカウント状態管理）
