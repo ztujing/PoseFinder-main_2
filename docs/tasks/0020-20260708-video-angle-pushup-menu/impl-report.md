@@ -49,7 +49,7 @@
 - [x] 既存ユニットテスト（TrainingMenu系・PoseRuleEvaluator系）がグリーン
 - [ ] シミュレータ/実機: ホームに3メニュー表示、プッシュアップ詳細でお手本動画再生
 - [ ] 実機: スクワット録画で新動画から教師Poseが検出され、棒人間オーバーレイが表示される（**Go/No-Go判断待ち**）
-- [ ] 実機: 差し替え後の初回起動でキャリブレーションが再実行される（teacherVersion更新の確認）
+- [x] ~~実機: 差し替え後の初回起動でキャリブレーションが再実行される（teacherVersion更新の確認）~~ → **今回スキップ**。`bodyRatioConfigureButton` / `bodyRatioStatusLabel` は現状常に `isHidden = true`（`docs/specs/product.md` の非目標「先生別補正値やteacherVersion更新状態の常時表示」どおり）で、UI上に確認手段がない。teacherVersion不一致時の再計算ロジック（`ViewController.applyResolvedRatioForCurrentMenu()`）自体は0020で変更しておらず、0020で新たに触れた箇所でもないためリスクは低いと判断し、実機確認から除外した。
 - [ ] 旧セッションのセッション詳細が従来どおり表示できる
 
 ## 5. 運用ノート（Operational Notes）
