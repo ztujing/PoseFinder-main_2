@@ -4,7 +4,7 @@
 - **Owner**: @tujing
 - **Related PLAN**: [PLAN-0020](docs/tasks/0020-20260708-video-angle-pushup-menu/plan.md)
 - **PRs**: 未作成
-- **Status**: Partially Done
+- **Status**: Done
 
 ## 1. 実装サマリ（What Changed）
 
@@ -47,10 +47,17 @@
 
 - [x] `xcodebuild build` 成功、ビルド成果物に `pushup.mp4` と新 `squat.mp4`・`plank.mp4` が含まれる
 - [x] 既存ユニットテスト（TrainingMenu系・PoseRuleEvaluator系）がグリーン
-- [ ] シミュレータ/実機: ホームに3メニュー表示、プッシュアップ詳細でお手本動画再生
-- [ ] 実機: スクワット録画で新動画から教師Poseが検出され、棒人間オーバーレイが表示される（**Go/No-Go判断待ち**）
+- [x] シミュレータ/実機: ホームに3メニュー表示、プッシュアップ詳細でお手本動画再生（squat/plank/pushupそれぞれ動画内容も正しいことを確認）
+- [x] 実機: スクワット録画で新動画から教師Poseが検出され、棒人間オーバーレイが表示される（**Go判断**）
 - [x] ~~実機: 差し替え後の初回起動でキャリブレーションが再実行される（teacherVersion更新の確認）~~ → **今回スキップ**。`bodyRatioConfigureButton` / `bodyRatioStatusLabel` は現状常に `isHidden = true`（`docs/specs/product.md` の非目標「先生別補正値やteacherVersion更新状態の常時表示」どおり）で、UI上に確認手段がない。teacherVersion不一致時の再計算ロジック（`ViewController.applyResolvedRatioForCurrentMenu()`）自体は0020で変更しておらず、0020で新たに触れた箇所でもないためリスクは低いと判断し、実機確認から除外した。
-- [ ] 旧セッションのセッション詳細が従来どおり表示できる
+- [x] 旧セッションのセッション詳細が従来どおり表示できる
+
+## 4.1 実機確認結果（2026-07-14）
+
+- ホームに3メニュー表示、各お手本動画（squat=横スクワット、plank=横プランク、pushup=横プッシュアップ）とも内容が正しいことを確認。
+- スクワット横アングル動画から教師Poseが検出され、棒人間オーバーレイが表示されることを確認（**Go**）。
+- 旧セッションのセッション詳細表示に影響がないことを確認。
+- teacherVersion更新によるキャリブレーション再計算はUI非表示のため確認対象から除外（§4 DoD参照）。
 
 ## 5. 運用ノート（Operational Notes）
 
