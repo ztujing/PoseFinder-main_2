@@ -58,7 +58,8 @@ struct TrainingMenu: Identifiable, Codable, Hashable {
                 "しゃがむ深さが毎回そろっている"
             ],
             estimatedDurationMinutes: 3,
-            videoFileName: "squat.mp4"
+            videoFileName: "squat.mp4",
+            teacherVersion: 2
         ),
         TrainingMenu(
             id: "plank",
@@ -72,6 +73,19 @@ struct TrainingMenu: Identifiable, Codable, Hashable {
             ],
             estimatedDurationMinutes: 3,
             videoFileName: "plank.mp4"
+        ),
+        TrainingMenu(
+            id: "pushup",
+            title: "プッシュアップ基礎",
+            description: "上半身を押す動作と体幹の安定性を確認する基本メニューです。回数よりも、頭から足までの一直線を保つことを優先します。",
+            focusPoints: [
+                "頭から足まで一直線を保っている",
+                "肘が開きすぎていない",
+                "胸を床に近づけている",
+                "腰が落ちたり反ったりしていない"
+            ],
+            estimatedDurationMinutes: 3,
+            videoFileName: "pushup.mp4"
         )
     ]
 }

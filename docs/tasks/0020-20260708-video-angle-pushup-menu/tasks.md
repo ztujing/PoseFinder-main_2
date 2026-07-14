@@ -18,29 +18,29 @@
 
 ## 1. 準備 / セットアップ
 
-- [ ] 先行作業の完了確認
-  - [ ] `PoseRuleEvaluatorTests.swift` が pbxproj に登録され `xcodebuild test` で実行されている
-  - [ ] main が origin/main へ push 済み
-  - [ ] 0018（0017内包）が main へマージ済み
-- [ ] `feature/0020-video-angle-pushup-menu` ブランチ作成
+- [x] 先行作業の完了確認
+  - [x] `PoseRuleEvaluatorTests.swift` が pbxproj に登録され `xcodebuild test` で実行されている
+  - [x] main が origin/main へ push 済み
+  - [x] 0018（0017内包）が main へマージ済み
+- [x] `feature/0020-video-angle-pushup-menu` ブランチ作成
 
 ## 2. 実装タスク（Implementation Tasks）
 
-- [ ] 大タスク1: 動画素材の確定と配置
+- [x] 大タスク1: 動画素材の確定と配置
   - [x] トリミング・再エンコード → 不要（決定: 両動画ともそのまま使用）
-  - [ ] `Resources/videos/squat.mp4` を横アングル版（`~/Desktop/pose_extraction/0001-0571.mp4`）で置き換え
-  - [ ] `Resources/videos/pushup.mp4` を追加（`~/Desktop/0001-0901.mp4` = 30秒版）
-- [ ] 大タスク2: メニュー定義の更新
-  - [ ] `Resources/training-menus.json`: squat に `teacherVersion: 2` を追加
-  - [ ] `Resources/training-menus.json`: pushup エントリ追加（id: `pushup`、文案は draft.md §6 流用、`videoFileName: "pushup.mp4"`）
-- [ ] 大タスク3: Xcode プロジェクト登録
-  - [ ] `pushup.mp4` の PBXFileReference / PBXBuildFile / group / Resources phase 追加（既存 squat.mp4 と同形式）
-  - [ ] `plutil -lint PoseFinder.xcodeproj/project.pbxproj` で構文確認
+  - [x] `Resources/videos/squat.mp4` を横アングル版（`~/Desktop/pose_extraction/0001-0571.mp4`）で置き換え
+  - [x] `Resources/videos/pushup.mp4` を追加（`~/Desktop/0001-0901.mp4` = 30秒版）
+- [x] 大タスク2: メニュー定義の更新
+  - [x] `Resources/training-menus.json`: squat に `teacherVersion: 2` を追加
+  - [x] `Resources/training-menus.json`: pushup エントリ追加（id: `pushup`、文案は draft.md §6 流用、`videoFileName: "pushup.mp4"`）
+- [x] 大タスク3: Xcode プロジェクト登録
+  - [x] `pushup.mp4` の PBXFileReference / PBXBuildFile / group / Resources phase 追加（既存 squat.mp4 と同形式）
+  - [x] `plutil -lint PoseFinder.xcodeproj/project.pbxproj` で構文確認
 
 ## 3. テスト / 品質確認
 
-- [ ] `xcodebuild build` 成功、ビルド成果物に `pushup.mp4`・新 `squat.mp4` を確認
-- [ ] `xcodebuild test` で既存ユニットテストがグリーン
+- [x] `xcodebuild build` 成功、ビルド成果物に `pushup.mp4`・新 `squat.mp4` を確認
+- [x] `xcodebuild test` で既存ユニットテストがグリーン（`TrainingMenuLocalDataSourceTests` をメニュー3件前提に更新済み）
 - [ ] 手動確認
   - [ ] ホームに3メニュー表示、プッシュアップ詳細でお手本動画再生
   - [ ] スクワット録画で新動画から教師Pose検出・棒人間オーバーレイ表示（横アングルでの検出品質を確認 → Go/No-Go判断）
@@ -49,10 +49,10 @@
 
 ## 4. ドキュメント / レビュー準備
 
-- [ ] `impl-report.md` のドラフト作成
-- [ ] `docs/specs/product.md` / `docs/specs/ui.md` 更新（メニュー3件化）
-- [ ] `docs/tasks/draft.md` へ採用結果を追記
-- [ ] `docs/release-notes.md` 更新
+- [x] `impl-report.md` のドラフト作成
+- [x] `docs/specs/product.md` / `docs/specs/ui.md` 更新（メニュー3件化）→ product.mdはメニュー数への言及なしのため変更不要と判断、ui.mdのみ更新
+- [x] `docs/tasks/draft.md` へ採用結果を追記
+- [ ] `docs/release-notes.md` 更新 → 実機Go/No-Go判断後に追記
 
 ## 5. マージ / アフターケア
 

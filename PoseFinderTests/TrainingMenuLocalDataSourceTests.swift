@@ -12,11 +12,13 @@ final class TrainingMenuLocalDataSourceTests: XCTestCase {
     func testFetchTrainingMenus_returnsMenus() async throws {
         let menus = try await dataSource.fetchTrainingMenus()
         XCTAssertFalse(menus.isEmpty, "menus should not be empty")
-        XCTAssertEqual(menus.count, 2)
+        XCTAssertEqual(menus.count, 3)
         XCTAssertEqual(menus[0].id, "squat")
         XCTAssertEqual(menus[0].videoFileName, "squat.mp4")
         XCTAssertEqual(menus[1].id, "plank")
         XCTAssertEqual(menus[1].videoFileName, "plank.mp4")
+        XCTAssertEqual(menus[2].id, "pushup")
+        XCTAssertEqual(menus[2].videoFileName, "pushup.mp4")
     }
 
     func testGetVideoURL_nonexistent_returnsNil() {

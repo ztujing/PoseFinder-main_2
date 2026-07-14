@@ -1,0 +1,66 @@
+# IMPL-0020: お手本動画の横アングル化とプッシュアップメニュー追加
+
+- **Date**: 2026-07-14
+- **Owner**: @tujing
+- **Related PLAN**: [PLAN-0020](docs/tasks/0020-20260708-video-angle-pushup-menu/plan.md)
+- **PRs**: 未作成
+- **Status**: Partially Done
+
+## 1. 実装サマリ（What Changed）
+
+- `Resources/videos/squat.mp4` を横アングル版（`~/Desktop/pose_extraction/0001-0571.mp4`、トリミングなし）に差し替えた。
+- `Resources/videos/pushup.mp4` を新規追加した（`~/Desktop/0001-0901.mp4`、30秒版）。
+- `Resources/training-menus.json` に `pushup` メニューを追加し、`squat` に `teacherVersion: 2` を追加した（squat.mp4差し替えによるキャリブレーションキャッシュ無効化のため）。
+- `TrainingMenu.sampleData`（プレビュー用静的データ）も実データと同期させ、`pushup` エントリと `squat` の `teacherVersion: 2` を追加した。
+- `PoseFinder.xcodeproj/project.pbxproj` に `pushup.mp4` を既存 `squat.mp4` / `plank.mp4` と同形式（PBXBuildFile + PBXFileReference + group + Resources phase の4箇所）で登録した。
+- `docs/specs/ui.md` のメニュー件数・お手本動画解決の記載を3件構成に更新した。
+- `docs/tasks/draft.md` に採用結果を追記した。
+
+## 2. 仕様の確定内容（Finalized Specs）
+
+- `docs/specs/ui.md`: ホームのメニューは3件（スクワット基礎・プランク基礎・プッシュアップ基礎）、プッシュアップのセッションは `pushup.mp4` をお手本動画として解決する。
+- Data: `training-menus.json` の `squat` エントリは `teacherVersion: 2`。
+
+## 3. 計画との差分（Deviation from Plan）
+
+- なし。plan.md の決定事項（プッシュアップ採用テイク: `0001-0901.mp4`、スクワット横動画: トリミングなし）どおりに実装した。
+
+## 4. テスト結果（Evidence）
+
+- `ruby -rjson -e 'JSON.parse(File.read("Resources/training-menus.json")); puts "JSON OK"'`: 成功
+- `plutil -lint PoseFinder.xcodeproj/project.pbxproj`: 成功
+- `xcodebuild -workspace PoseFinder.xcworkspace -scheme PoseFinder -sdk iphonesimulator -destination generic/platform=iOS\ Simulator -destination-timeout 5 -derivedDataPath /tmp/PoseFinderDerivedData_0020 build`: 成功
+- ビルド成果物確認: `PoseFinder.app/pushup.mp4`, `PoseFinder.app/squat.mp4`, `PoseFinder.app/training-menus.json` の含有を確認済み
+- `xcodebuild test -only-testing:PoseFinderTests`: 既存 `TrainingMenuLocalDataSourceTests.testFetchTrainingMenus_returnsMenus()` がメニュー2件を前提にしていたため、3件（squat/plank/pushup）を検証するよう更新。更新後は成功。他の既存ユニットテストも成功（`poseReplayLoadBenchmark_recordsMedianForThreeRuns` のみ本タスクと無関係の既知の低速テストとして失敗）。
+
+受入基準（DoD）の充足状況:
+
+- [x] `xcodebuild build` 成功、ビルド成果物に `pushup.mp4` と新 `squat.mp4` が含まれる
+- [x] 既存ユニットテスト（TrainingMenu系・PoseRuleEvaluator系）がグリーン
+- [ ] シミュレータ/実機: ホームに3メニュー表示、プッシュアップ詳細でお手本動画再生
+- [ ] 実機: スクワット録画で新動画から教師Poseが検出され、棒人間オーバーレイが表示される（**Go/No-Go判断待ち**）
+- [ ] 実機: 差し替え後の初回起動でキャリブレーションが再実行される（teacherVersion更新の確認）
+- [ ] 旧セッションのセッション詳細が従来どおり表示できる
+
+## 5. 運用ノート（Operational Notes）
+
+- squat.mp4 の横アングル差し替えにより `teacherVersion` を 1→2 に上げたため、既存ユーザーの体格補正キャッシュは初回起動時に無効化され再キャリブレーションが走る。
+- 既存セッションの `session.json` は旧 `teacherVersion` を保持するため、過去セッションの表示には影響しない。
+- ロールバックする場合は `Resources/videos/squat.mp4` を旧ファイルに戻し、`training-menus.json` の `teacherVersion` を削除し、`pushup.mp4` 関連の変更（training-menus.json のエントリ、pbxproj登録、動画ファイル）を取り消す。
+
+## 6. 既知の課題 / 次の改善（Known Issues / Follow-ups）
+
+- 複数アングル切り替え対応（`videoFileName` の複数持ちへのモデル拡張）は非目標のまま。正面動画（`pose_extraction/0001-0570.mp4`）は将来資産として保留。
+- プッシュアップ用の判定ルールJSON（`Resources/rules/pushup_rule.json`）は未実装。現状はどのメニューでもスクワットルールが評価される（0019の既知課題を継続）。
+- レップカウント状態管理は別タスク候補（0021）。
+
+## 7. 関連ドキュメント（Links）
+
+- `docs/tasks/0020-20260708-video-angle-pushup-menu/plan.md`
+- `docs/tasks/0020-20260708-video-angle-pushup-menu/tasks.md`
+- `docs/tasks/draft.md`
+- `docs/specs/ui.md`
+
+## 8. 追記/正誤
+
+- なし

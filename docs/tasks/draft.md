@@ -144,3 +144,10 @@
 - `Resources/videos/` への動画配置方針の確定
 - Xcode の Copy Bundle Resources への登録方法確認
 - 素材が揃った段階で `0016` の正式 Plan 作成
+
+## 9. 0020 採用結果（2026-07-14）
+
+- `squat.mp4` を横アングル版（`~/Desktop/pose_extraction/0001-0571.mp4`、トリミングなし）に差し替え、`teacherVersion` を `2` に更新した。
+- `pushup.mp4`（`~/Desktop/0001-0901.mp4`、30秒版）を追加し、`pushup-basic` ではなく既存慣習に合わせ `id: pushup` として登録した。文案は本ファイル §6 の `pushup-basic` 文案をそのまま流用した。
+- メニューは `squat` / `plank` / `pushup` の3件構成になった。
+- 詳細は `docs/tasks/0020-20260708-video-angle-pushup-menu/` を参照。
