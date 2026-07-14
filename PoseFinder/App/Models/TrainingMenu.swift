@@ -72,7 +72,8 @@ struct TrainingMenu: Identifiable, Codable, Hashable {
                 "呼吸を止めずに姿勢を保っている"
             ],
             estimatedDurationMinutes: 3,
-            videoFileName: "plank.mp4"
+            videoFileName: "plank.mp4",
+            teacherVersion: 2
         ),
         TrainingMenu(
             id: "pushup",
