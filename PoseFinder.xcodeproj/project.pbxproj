@@ -18,43 +18,42 @@
 		27308F9B75E94284AF809275BAD5644F /* SessionDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8F399BC589442C4B49606B86F20AB6F /* SessionDetailViewModel.swift */; };
 		277832E65463441F8859B172AAD07123 /* SessionListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731AAF9403FD45CFA7677B9B0DC21F5A /* SessionListViewModel.swift */; };
 		32A222753FA1468395D40D8C4601C4D8 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EF28FF7C9154C1FAD608432F6511F87 /* HomeViewModel.swift */; };
+		33BE716A51A5E0AB61282DFC /* Pods_PoseFinder.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 79F44BA3011FD8BA8CEC3A7F /* Pods_PoseFinder.framework */; };
 		38B09454EA5042A6AFB86372313D4802 /* PoseFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F37459154F4E148743ED0D46B8B422 /* PoseFrame.swift */; };
 		44C9CD87FD7B4C45A396B51D9AB578BB /* RecordingSessionRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1B6D11A0FC44CB86DCF34F1C4A4E3B /* RecordingSessionRepository.swift */; };
 		4A0FC5BC23190AD6004886B9 /* CGPoint+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0FC5BB23190AD6004886B9 /* CGPoint+Extension.swift */; };
-		4A2D05CE23BF9A2C00D002ED /* PoseFinder/UI/ConfigurationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D05CD23BF9A2C00D002ED /* PoseFinder/UI/ConfigurationViewController.swift */; };
-		4A2D05D023BF9BBF00D002ED /* PoseFinder/UI/PopOverModalViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D05CF23BF9BBF00D002ED /* PoseFinder/UI/PopOverModalViewController.swift */; };
+		4A2D05CE23BF9A2C00D002ED /* ConfigurationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D05CD23BF9A2C00D002ED /* ConfigurationViewController.swift */; };
+		4A2D05D023BF9BBF00D002ED /* PopOverModalViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D05CF23BF9BBF00D002ED /* PopOverModalViewController.swift */; };
 		4A2D23B222BB70E400494C55 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D23B122BB70E400494C55 /* AppDelegate.swift */; };
-		4A2D23B622BB70E400494C55 /* PoseFinder/UI/ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D23B522BB70E400494C55 /* PoseFinder/UI/ViewController.swift */; };
+		4A2D23B622BB70E400494C55 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D23B522BB70E400494C55 /* ViewController.swift */; };
 		4A2D23B922BB70E400494C55 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4A2D23B722BB70E400494C55 /* Main.storyboard */; };
 		4A2D23BB22BB70E500494C55 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4A2D23BA22BB70E500494C55 /* Assets.xcassets */; };
 		4A2D23BE22BB70E500494C55 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4A2D23BC22BB70E500494C55 /* LaunchScreen.storyboard */; };
-		4A6C8A8223E84D1D0080886A /* PoseFinder/UI/GradientOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A6C8A8123E84D1D0080886A /* PoseFinder/UI/GradientOverlayView.swift */; };
+		4A6C8A8223E84D1D0080886A /* GradientOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A6C8A8123E84D1D0080886A /* GradientOverlayView.swift */; };
 		4A97FA952350ABDE00255C7F /* Pose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A97FA942350ABDE00255C7F /* Pose.swift */; };
 		4AA5C4B822BB9CC200277977 /* VideoCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA5C4B722BB9CC200277977 /* VideoCapture.swift */; };
 		4AA5C4BA22BBBC2A00277977 /* PoseNet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AA5C4B922BBBC2A00277977 /* PoseNet.swift */; };
 		4ADD52F822BBCF580008FAAC /* Joint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ADD52F722BBCF580008FAAC /* Joint.swift */; };
 		4ADE4C8C2346C07300FFD895 /* AVCaptureVideoOrientation+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ADE4C8B2346C07300FFD895 /* AVCaptureVideoOrientation+Extension.swift */; };
-		4AE8C3CB23ACDF1C005F9953 /* PoseFinder/UI/PoseImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE8C3CA23ACDF1C005F9953 /* PoseFinder/UI/PoseImageView.swift */; };
+		4AE8C3CB23ACDF1C005F9953 /* PoseImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE8C3CA23ACDF1C005F9953 /* PoseImageView.swift */; };
 		4AE8C3CF23AD2A74005F9953 /* CGImage+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE8C3CE23AD2A74005F9953 /* CGImage+Extension.swift */; };
 		4AE8C3D123AD2D3B005F9953 /* PoseNetInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE8C3D023AD2D3B005F9953 /* PoseNetInput.swift */; };
 		4AE8C3D323AD2D8A005F9953 /* PoseNetOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE8C3D223AD2D8A005F9953 /* PoseNetOutput.swift */; };
-		4CAE58F0CB9F5537175E0C52 /* Pods_PoseFinder.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F542372BE2B310E044948BE7 /* Pods_PoseFinder.framework */; };
+		4AF1EBA52DF79B716481418C /* pushup.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C41FD7567D85F7F43517FDCB /* pushup.mp4 */; };
 		6A66239D8C984F1A8BEDA31960952EB2 /* TrainingMenuDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C1D871D9E848BF8FE2CBF0ACE18169 /* TrainingMenuDetailView.swift */; };
 		6D12FCF22C04BAD7007F7CD3 /* PoseNetMobileNet100S8FP16.mlmodel in Sources */ = {isa = PBXBuildFile; fileRef = 6D12FCF12C04BAD7007F7CD3 /* PoseNetMobileNet100S8FP16.mlmodel */; };
-		6D1B1CC328CD64900013B0E1 /* PoseFinder/UI/PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D1B1CC228CD64900013B0E1 /* PoseFinder/UI/PlayerView.swift */; };
+		6D1B1CC328CD64900013B0E1 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D1B1CC228CD64900013B0E1 /* PlayerView.swift */; };
 		6D2BDD8928968C0700AE55E9 /* traning.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 6D820019287A463A00483910 /* traning.mp4 */; };
 		6D447E0D2D92D3C500CE1449 /* PoseBuilderV2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D447E0C2D92D3C400CE1449 /* PoseBuilderV2.swift */; };
 		6DD239422A5D93D90007D39A /* ScaledPoseHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD239412A5D93D90007D39A /* ScaledPoseHelper.swift */; };
 		6DD7A3162BF37F1A00079E4A /* bg_blue.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 6DD7A3152BF37F1A00079E4A /* bg_blue.mp4 */; };
 		6DD7A3172BF37F1A00079E4A /* squat.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 6DD7A3182BF37F1A00079E4A /* squat.mp4 */; };
 		6DD7A3192BF37F1A00079E4A /* plank.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 6DD7A31A2BF37F1A00079E4A /* plank.mp4 */; };
-		4AF1EBA52DF79B716481418C /* pushup.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C41FD7567D85F7F43517FDCB /* pushup.mp4 */; };
 		6DF0B1012E00AA1100AA0001 /* PoseSerialization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DF0B1002E00AA1100AA0001 /* PoseSerialization.swift */; };
 		6DF0B1032E00AA1100AA0001 /* RecordingSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DF0B1022E00AA1100AA0001 /* RecordingSessionManager.swift */; };
 		6DF0B1052E00AA1100AA0001 /* PoseFinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DF0B1042E00AA1100AA0001 /* PoseFinderApp.swift */; };
 		7E1E1A8AAD5A45D996F2A8D4A95567AC /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD153A9BBAFA400E9A62E3B224F1F838 /* SessionDetailView.swift */; };
-		A44C5E8F8FE74C919E8E4D1B /* Pods_PoseFinder.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F542372BE2B310E044948BE7 /* Pods_PoseFinder.framework */; };
-		AA11BB22CC33DD44EE55FF66 /* Resources/training-menus.json in Resources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF67 /* Resources/training-menus.json */; };
+		AA11BB22CC33DD44EE55FF66 /* training-menus.json in Resources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF67 /* training-menus.json */; };
 		AA19BB22CC33DD44EE55FF01 /* rules in Resources */ = {isa = PBXBuildFile; fileRef = AA19BB22CC33DD44EE55FF02 /* rules */; };
 		B3C4D5556EFF44BB92F34567FEDCBA21 /* TrainingMenuRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E2F3334FDD44AA93F34567ABCDEF12 /* TrainingMenuRepository.swift */; };
 		BB19CC22DD33EE44FF550001 /* PoseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB19CC22DD33EE44FF550002 /* PoseRule.swift */; };
@@ -65,6 +64,7 @@
 		D0DA96B338604E93956A8BA3F044D887 /* RecordingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93431309D16045759AEA652082E99BFF /* RecordingSession.swift */; };
 		D1D2D3D4D5D6D7D8D9D0D1D2D3D4D5D6 /* TrainingMenuLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B2B3B4B5B6B7B8B9B0B1B2B3B4B5B6 /* TrainingMenuLocalDataSource.swift */; };
 		DAFDC77DF896442F9B7DEE038684A78A /* PosePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11C0A1AE5B5F40EAA0E002A25A51CA16 /* PosePreviewView.swift */; };
+		DDA415AFC504626286A8B836 /* Pods_PoseFinderTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EE394631FAF33B5E58F0E121 /* Pods_PoseFinderTests.framework */; };
 		F524F546DAA74893B43F665D11E66D7E /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB6D4E0C9174A15B11E63C98B21ACC2 /* HomeView.swift */; };
 /* End PBXBuildFile section */
 
@@ -97,48 +97,49 @@
 		420B7A9F4BA833CE510130DA /* ACKNOWLEDGMENTS.txt */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; path = ACKNOWLEDGMENTS.txt; sourceTree = "<group>"; };
 		45926716BFFD2EB28BE81815 /* Pods-PoseFinder.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PoseFinder.release.xcconfig"; path = "Target Support Files/Pods-PoseFinder/Pods-PoseFinder.release.xcconfig"; sourceTree = "<group>"; };
 		4A0FC5BB23190AD6004886B9 /* CGPoint+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CGPoint+Extension.swift"; sourceTree = "<group>"; };
-		4A2D05CD23BF9A2C00D002ED /* PoseFinder/UI/ConfigurationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/ConfigurationViewController.swift; sourceTree = "<group>"; };
-		4A2D05CF23BF9BBF00D002ED /* PoseFinder/UI/PopOverModalViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/PopOverModalViewController.swift; sourceTree = "<group>"; };
+		4A2D05CD23BF9A2C00D002ED /* ConfigurationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/ConfigurationViewController.swift; sourceTree = "<group>"; };
+		4A2D05CF23BF9BBF00D002ED /* PopOverModalViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/PopOverModalViewController.swift; sourceTree = "<group>"; };
 		4A2D23AE22BB70E400494C55 /* PoseFinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PoseFinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A2D23B122BB70E400494C55 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		4A2D23B522BB70E400494C55 /* PoseFinder/UI/ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/ViewController.swift; sourceTree = "<group>"; };
+		4A2D23B522BB70E400494C55 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/ViewController.swift; sourceTree = "<group>"; };
 		4A2D23B822BB70E400494C55 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		4A2D23BA22BB70E500494C55 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4A2D23BD22BB70E500494C55 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		4A2D23BF22BB70E500494C55 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		4A6C8A8123E84D1D0080886A /* PoseFinder/UI/GradientOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/GradientOverlayView.swift; sourceTree = "<group>"; };
+		4A6C8A8123E84D1D0080886A /* GradientOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/GradientOverlayView.swift; sourceTree = "<group>"; };
 		4A97FA942350ABDE00255C7F /* Pose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pose.swift; sourceTree = "<group>"; };
 		4AA5C4B722BB9CC200277977 /* VideoCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoCapture.swift; sourceTree = "<group>"; };
 		4AA5C4B922BBBC2A00277977 /* PoseNet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseNet.swift; sourceTree = "<group>"; };
 		4ADD52F722BBCF580008FAAC /* Joint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Joint.swift; sourceTree = "<group>"; };
 		4ADE4C8B2346C07300FFD895 /* AVCaptureVideoOrientation+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AVCaptureVideoOrientation+Extension.swift"; sourceTree = "<group>"; };
-		4AE8C3CA23ACDF1C005F9953 /* PoseFinder/UI/PoseImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/PoseImageView.swift; sourceTree = "<group>"; };
+		4AE8C3CA23ACDF1C005F9953 /* PoseImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/PoseImageView.swift; sourceTree = "<group>"; };
 		4AE8C3CE23AD2A74005F9953 /* CGImage+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CGImage+Extension.swift"; sourceTree = "<group>"; };
 		4AE8C3D023AD2D3B005F9953 /* PoseNetInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseNetInput.swift; sourceTree = "<group>"; };
 		4AE8C3D223AD2D8A005F9953 /* PoseNetOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseNetOutput.swift; sourceTree = "<group>"; };
 		57C02DF057C02B4000000001 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		6D12FCF12C04BAD7007F7CD3 /* PoseNetMobileNet100S8FP16.mlmodel */ = {isa = PBXFileReference; lastKnownFileType = file.mlmodel; path = PoseNetMobileNet100S8FP16.mlmodel; sourceTree = "<group>"; };
-		6D1B1CC228CD64900013B0E1 /* PoseFinder/UI/PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/PlayerView.swift; sourceTree = "<group>"; };
+		6D1B1CC228CD64900013B0E1 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinder/UI/PlayerView.swift; sourceTree = "<group>"; };
 		6D447E0C2D92D3C400CE1449 /* PoseBuilderV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseBuilderV2.swift; sourceTree = "<group>"; };
 		6D597D652F5F07E7007332E0 /* PoseFinderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoseFinderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A11B2C32D4E5F60718293A4 /* PoseFinderUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoseFinderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6D820018287A45FD00483910 /* traning.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; name = traning.mp4; path = "../../iOS14-Resources-master/SwiftUIVideoPlayerCoreImage/SwiftUIVideoPlayerCoreImage/traning.mp4"; sourceTree = "<group>"; };
 		6D820019287A463A00483910 /* traning.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = traning.mp4; sourceTree = "<group>"; };
 		6DD239412A5D93D90007D39A /* ScaledPoseHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScaledPoseHelper.swift; sourceTree = "<group>"; };
 		6DD7A3152BF37F1A00079E4A /* bg_blue.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = bg_blue.mp4; sourceTree = "<group>"; };
 		6DD7A3182BF37F1A00079E4A /* squat.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/videos/squat.mp4; sourceTree = "<group>"; };
 		6DD7A31A2BF37F1A00079E4A /* plank.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/videos/plank.mp4; sourceTree = "<group>"; };
-		C41FD7567D85F7F43517FDCB /* pushup.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/videos/pushup.mp4; sourceTree = "<group>"; };
 		6DF0B1002E00AA1100AA0001 /* PoseSerialization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseSerialization.swift; sourceTree = "<group>"; };
 		6DF0B1022E00AA1100AA0001 /* RecordingSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSessionManager.swift; sourceTree = "<group>"; };
 		6DF0B1042E00AA1100AA0001 /* PoseFinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseFinderApp.swift; sourceTree = "<group>"; };
 		731AAF9403FD45CFA7677B9B0DC21F5A /* SessionListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListViewModel.swift; sourceTree = "<group>"; };
+		79F44BA3011FD8BA8CEC3A7F /* Pods_PoseFinder.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PoseFinder.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A11B2C32D4E5F60718293A4 /* PoseFinderUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoseFinderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7EF28FF7C9154C1FAD608432F6511F87 /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		8B098060BB12417C812BAD4C43AFCCFB /* SessionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListView.swift; sourceTree = "<group>"; };
 		8D1B6D11A0FC44CB86DCF34F1C4A4E3B /* RecordingSessionRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSessionRepository.swift; sourceTree = "<group>"; };
 		93431309D16045759AEA652082E99BFF /* RecordingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSession.swift; sourceTree = "<group>"; };
+		9D46F1EB7D5A7F3FE6BEB38F /* Pods-PoseFinderTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PoseFinderTests.release.xcconfig"; path = "Target Support Files/Pods-PoseFinderTests/Pods-PoseFinderTests.release.xcconfig"; sourceTree = "<group>"; };
 		A1A2A3A4A5A6A7A8A9A0A1A2A3A4A5A6 /* TrainingMenuDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMenuDataSource.swift; sourceTree = "<group>"; };
-		AA11BB22CC33DD44EE55FF67 /* Resources/training-menus.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Resources/training-menus.json"; sourceTree = "<group>"; };
+		AA11BB22CC33DD44EE55FF67 /* training-menus.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "Resources/training-menus.json"; sourceTree = "<group>"; };
 		AA19BB22CC33DD44EE55FF02 /* rules */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/rules; sourceTree = "<group>"; };
 		AD153A9BBAFA400E9A62E3B224F1F838 /* SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailView.swift; sourceTree = "<group>"; };
 		B1B2B3B4B5B6B7B8B9B0B1B2B3B4B5B6 /* TrainingMenuLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMenuLocalDataSource.swift; sourceTree = "<group>"; };
@@ -148,18 +149,40 @@
 		BCF56163A4BB4370BE512C3114683257 /* RecordingSessionContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSessionContainerView.swift; sourceTree = "<group>"; };
 		BEE6CF152B804A05BF905D20 /* SampleCode.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = SampleCode.xcconfig; path = Configuration/SampleCode.xcconfig; sourceTree = "<group>"; };
 		C2C1D871D9E848BF8FE2CBF0ACE18169 /* TrainingMenuDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMenuDetailView.swift; sourceTree = "<group>"; };
+		C41FD7567D85F7F43517FDCB /* pushup.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/videos/pushup.mp4; sourceTree = "<group>"; };
 		C7DFFAB8FBD84843BBD6DCD03FF51C95 /* TrainingMenuDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMenuDetailViewModel.swift; sourceTree = "<group>"; };
 		D2E2F3334FDD44AA93F34567ABCDEF12 /* TrainingMenuRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMenuRepository.swift; sourceTree = "<group>"; };
+		D41C03F9129BE32C2481CEA2 /* Pods-PoseFinderTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PoseFinderTests.debug.xcconfig"; path = "Target Support Files/Pods-PoseFinderTests/Pods-PoseFinderTests.debug.xcconfig"; sourceTree = "<group>"; };
 		E141FCF9BCE9A5F93433101C /* Pods-PoseFinder.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PoseFinder.debug.xcconfig"; path = "Target Support Files/Pods-PoseFinder/Pods-PoseFinder.debug.xcconfig"; sourceTree = "<group>"; };
 		E8F399BC589442C4B49606B86F20AB6F /* SessionDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailViewModel.swift; sourceTree = "<group>"; };
+		EE394631FAF33B5E58F0E121 /* Pods_PoseFinderTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PoseFinderTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		EEB6D4E0C9174A15B11E63C98B21ACC2 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		F542372BE2B310E044948BE7 /* Pods_PoseFinder.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PoseFinder.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FA11E594151D4EC78554C6A15778FC7A /* TrainingMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMenu.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		6D597D662F5F07E7007332E0 /* PoseFinderTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PoseFinderTests; sourceTree = "<group>"; };
-		7A11B2C32D4E5F60718293A5 /* PoseFinderUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PoseFinderUITests; sourceTree = "<group>"; };
+		6D597D662F5F07E7007332E0 /* PoseFinderTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = PoseFinderTests;
+			sourceTree = "<group>";
+		};
+		7A11B2C32D4E5F60718293A5 /* PoseFinderUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = PoseFinderUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -167,7 +190,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4CAE58F0CB9F5537175E0C52 /* Pods_PoseFinder.framework in Frameworks */,
+				33BE716A51A5E0AB61282DFC /* Pods_PoseFinder.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -175,7 +198,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A44C5E8F8FE74C919E8E4D1B /* Pods_PoseFinder.framework in Frameworks */,
+				DDA415AFC504626286A8B836 /* Pods_PoseFinderTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -231,7 +254,7 @@
 				6DD7A3182BF37F1A00079E4A /* squat.mp4 */,
 				6DD7A31A2BF37F1A00079E4A /* plank.mp4 */,
 				C41FD7567D85F7F43517FDCB /* pushup.mp4 */,
-				AA11BB22CC33DD44EE55FF67 /* Resources/training-menus.json */,
+				AA11BB22CC33DD44EE55FF67 /* training-menus.json */,
 				AA19BB22CC33DD44EE55FF02 /* rules */,
 				4A2D23B022BB70E400494C55 /* PoseFinder */,
 				6D597D662F5F07E7007332E0 /* PoseFinderTests */,
@@ -303,6 +326,8 @@
 			children = (
 				E141FCF9BCE9A5F93433101C /* Pods-PoseFinder.debug.xcconfig */,
 				45926716BFFD2EB28BE81815 /* Pods-PoseFinder.release.xcconfig */,
+				D41C03F9129BE32C2481CEA2 /* Pods-PoseFinderTests.debug.xcconfig */,
+				9D46F1EB7D5A7F3FE6BEB38F /* Pods-PoseFinderTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -341,12 +366,12 @@
 		6D597D602F5F0699007332E0 /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
-				4A2D05CF23BF9BBF00D002ED /* PoseFinder/UI/PopOverModalViewController.swift */,
-				4A6C8A8123E84D1D0080886A /* PoseFinder/UI/GradientOverlayView.swift */,
-				4A2D05CD23BF9A2C00D002ED /* PoseFinder/UI/ConfigurationViewController.swift */,
-				6D1B1CC228CD64900013B0E1 /* PoseFinder/UI/PlayerView.swift */,
-				4A2D23B522BB70E400494C55 /* PoseFinder/UI/ViewController.swift */,
-				4AE8C3CA23ACDF1C005F9953 /* PoseFinder/UI/PoseImageView.swift */,
+				4A2D05CF23BF9BBF00D002ED /* PopOverModalViewController.swift */,
+				4A6C8A8123E84D1D0080886A /* GradientOverlayView.swift */,
+				4A2D05CD23BF9A2C00D002ED /* ConfigurationViewController.swift */,
+				6D1B1CC228CD64900013B0E1 /* PlayerView.swift */,
+				4A2D23B522BB70E400494C55 /* ViewController.swift */,
+				4AE8C3CA23ACDF1C005F9953 /* PoseImageView.swift */,
 			);
 			name = "Recovered References";
 			sourceTree = "<group>";
@@ -362,6 +387,14 @@
 				BCF56163A4BB4370BE512C3114683257 /* RecordingSessionContainerView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		BB19CC22DD33EE44FF550007 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				BB19CC22DD33EE44FF550006 /* PoseRuleEvaluator.swift */,
+			);
+			path = Services;
 			sourceTree = "<group>";
 		};
 		DC1CA6F0911D4AAF9D8920E1C5718F77 /* ViewModels */ = {
@@ -385,18 +418,11 @@
 			path = DataSources;
 			sourceTree = "<group>";
 		};
-		BB19CC22DD33EE44FF550007 /* Services */ = {
-			isa = PBXGroup;
-			children = (
-				BB19CC22DD33EE44FF550006 /* PoseRuleEvaluator.swift */,
-			);
-			path = Services;
-			sourceTree = "<group>";
-		};
 		F9D56038BEBD5368191876E8 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				F542372BE2B310E044948BE7 /* Pods_PoseFinder.framework */,
+				EE394631FAF33B5E58F0E121 /* Pods_PoseFinderTests.framework */,
+				79F44BA3011FD8BA8CEC3A7F /* Pods_PoseFinder.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -437,6 +463,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6D597D6D2F5F07E7007332E0 /* Build configuration list for PBXNativeTarget "PoseFinderTests" */;
 			buildPhases = (
+				376D74F974F48A1C983EB5BC /* [CP] Check Pods Manifest.lock */,
 				6D597D612F5F07E7007332E0 /* Sources */,
 				6D597D622F5F07E7007332E0 /* Frameworks */,
 				6D597D632F5F07E7007332E0 /* Resources */,
@@ -450,8 +477,6 @@
 				6D597D662F5F07E7007332E0 /* PoseFinderTests */,
 			);
 			name = PoseFinderTests;
-			packageProductDependencies = (
-			);
 			productName = PoseFinderTests;
 			productReference = 6D597D652F5F07E7007332E0 /* PoseFinderTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -473,8 +498,6 @@
 				7A11B2C32D4E5F60718293A5 /* PoseFinderUITests */,
 			);
 			name = PoseFinderUITests;
-			packageProductDependencies = (
-			);
 			productName = PoseFinderUITests;
 			productReference = 7A11B2C32D4E5F60718293A4 /* PoseFinderUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -533,7 +556,7 @@
 				6DD7A3172BF37F1A00079E4A /* squat.mp4 in Resources */,
 				6DD7A3192BF37F1A00079E4A /* plank.mp4 in Resources */,
 				4AF1EBA52DF79B716481418C /* pushup.mp4 in Resources */,
-				AA11BB22CC33DD44EE55FF66 /* Resources/training-menus.json in Resources */,
+				AA11BB22CC33DD44EE55FF66 /* training-menus.json in Resources */,
 				AA19BB22CC33DD44EE55FF01 /* rules in Resources */,
 				4A2D23BB22BB70E500494C55 /* Assets.xcassets in Resources */,
 				4A2D23B922BB70E400494C55 /* Main.storyboard in Resources */,
@@ -565,17 +588,35 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PoseFinder/Pods-PoseFinder-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PoseFinder/Pods-PoseFinder-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
-			outputPaths = (
-			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PoseFinder/Pods-PoseFinder-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		376D74F974F48A1C983EB5BC /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-PoseFinderTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
 		5DF32F87E8206693E122059D /* [CP] Embed Pods Frameworks */ = {
@@ -586,13 +627,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PoseFinder/Pods-PoseFinder-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-PoseFinder/Pods-PoseFinder-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -628,19 +665,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4A2D05D023BF9BBF00D002ED /* PoseFinder/UI/PopOverModalViewController.swift in Sources */,
+				4A2D05D023BF9BBF00D002ED /* PopOverModalViewController.swift in Sources */,
 				6DF0B1052E00AA1100AA0001 /* PoseFinderApp.swift in Sources */,
 				0DCEF2C92416701D00ECEC99 /* PoseBuilder+Single.swift in Sources */,
 				0DCEF2CB2416709B00ECEC99 /* PoseBuilder+Multiple.swift in Sources */,
 				0DCEF2C7241666CA00ECEC99 /* PoseBuilder.swift in Sources */,
-				4A6C8A8223E84D1D0080886A /* PoseFinder/UI/GradientOverlayView.swift in Sources */,
+				4A6C8A8223E84D1D0080886A /* GradientOverlayView.swift in Sources */,
 				4AA5C4B822BB9CC200277977 /* VideoCapture.swift in Sources */,
 				4AE8C3CF23AD2A74005F9953 /* CGImage+Extension.swift in Sources */,
 				4A0FC5BC23190AD6004886B9 /* CGPoint+Extension.swift in Sources */,
-				4A2D05CE23BF9A2C00D002ED /* PoseFinder/UI/ConfigurationViewController.swift in Sources */,
-				6D1B1CC328CD64900013B0E1 /* PoseFinder/UI/PlayerView.swift in Sources */,
+				4A2D05CE23BF9A2C00D002ED /* ConfigurationViewController.swift in Sources */,
+				6D1B1CC328CD64900013B0E1 /* PlayerView.swift in Sources */,
 				4A97FA952350ABDE00255C7F /* Pose.swift in Sources */,
-				4A2D23B622BB70E400494C55 /* PoseFinder/UI/ViewController.swift in Sources */,
+				4A2D23B622BB70E400494C55 /* ViewController.swift in Sources */,
 				6D447E0D2D92D3C500CE1449 /* PoseBuilderV2.swift in Sources */,
 				4AE8C3D123AD2D3B005F9953 /* PoseNetInput.swift in Sources */,
 				4AA5C4BA22BBBC2A00277977 /* PoseNet.swift in Sources */,
@@ -652,7 +689,7 @@
 				6D12FCF22C04BAD7007F7CD3 /* PoseNetMobileNet100S8FP16.mlmodel in Sources */,
 				4ADE4C8C2346C07300FFD895 /* AVCaptureVideoOrientation+Extension.swift in Sources */,
 				6DF0B1032E00AA1100AA0001 /* RecordingSessionManager.swift in Sources */,
-				4AE8C3CB23ACDF1C005F9953 /* PoseFinder/UI/PoseImageView.swift in Sources */,
+				4AE8C3CB23ACDF1C005F9953 /* PoseImageView.swift in Sources */,
 				0D4BB83F249769C800076D64 /* PoseNetMobileNet075S16FP16.mlmodel in Sources */,
 				0A69568898B840E29AD34D5C7EA44A72 /* RecordingSessionContainerView.swift in Sources */,
 				F524F546DAA74893B43F665D11E66D7E /* HomeView.swift in Sources */,
@@ -887,7 +924,7 @@
 		};
 		6D597D6B2F5F07E7007332E0 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E141FCF9BCE9A5F93433101C /* Pods-PoseFinder.debug.xcconfig */;
+			baseConfigurationReference = D41C03F9129BE32C2481CEA2 /* Pods-PoseFinderTests.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -916,7 +953,7 @@
 		};
 		6D597D6C2F5F07E7007332E0 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 45926716BFFD2EB28BE81815 /* Pods-PoseFinder.release.xcconfig */;
+			baseConfigurationReference = 9D46F1EB7D5A7F3FE6BEB38F /* Pods-PoseFinderTests.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
