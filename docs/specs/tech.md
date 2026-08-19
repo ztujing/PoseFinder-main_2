@@ -79,7 +79,9 @@
 - **ファイルベース保存**を前提に、セッション構造・スキーマの安定化を優先する
 - 体格補正比率のような小さなローカル設定は `UserDefaults` に集約し、未設定や破損値では既定値へフォールバックする
 - 運動別の姿勢評価ルールは `Resources/rules/*.json` として Bundle に同梱し、`Bundle.main.url(forResource:withExtension:subdirectory:)` で読み込む
-- ルール評価は既存の教師Pose/生徒Pose比較スコアを補助する。ルール読み込みや角度算出に失敗した場合は既存スコアを維持する
+- ルールはメニューID（`exerciseID`）ごとに対応するファイルのみ評価対象とする。`ViewController` が録画メニュー確定時に1回だけ `PoseRuleLocalDataSource.loadRule(exerciseID:)` を呼び、結果をフレームごとの `ScaledPoseHelper` へ渡す（フレーム単位でのファイル探索は行わない）
+- ルール評価は既存の教師Pose/生徒Pose比較スコアを補助する。ルール未整備メニュー（`resourceNotFound`）や角度算出失敗時は既存スコアを維持する。JSON破損等（`decodingFailed` / `loadingFailed`）も既存スコアを維持しつつ警告ログを出す
+- 本ルール評価はスコア計算ロジックであり、新規録画の `pose.ndjson` にのみ影響する。既存保存済みセッションのスコアは再計算されない
 - SwiftUI への移行は段階的に行い、撮影（UIKit）との境界は `UIViewControllerRepresentable` で保つ
 - 仕様変更で挙動が変わる場合は、同一 PR で `docs/specs/*` を更新して整合性を維持する
 

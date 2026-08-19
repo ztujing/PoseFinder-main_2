@@ -156,7 +156,14 @@ private struct CalibrationSetupView: View {
 private struct LegacyRootView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         let storyboard = UIStoryboard(name: "Main", bundle: .main)
-        return storyboard.instantiateInitialViewController() ?? UIViewController()
+        let viewController = storyboard.instantiateInitialViewController() ?? UIViewController()
+        // -UseLegacyUI はメニュー選択導線を経由しないため recordingMenuID は未設定のままとなる
+        // （先生動画解決・体格補正キャッシュのmenuID依存挙動を変えないため）。
+        // 姿勢評価ルールだけは従来どおりスクワット向けを既定値として有効にする。
+        if let viewController = viewController as? ViewController {
+            viewController.usesLegacyDefaultPoseRule = true
+        }
+        return viewController
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {

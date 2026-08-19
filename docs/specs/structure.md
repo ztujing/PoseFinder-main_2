@@ -85,10 +85,14 @@ TrainingMenuDataSource (Protocol)
 `Documents/PoseFinderTrainingMenus/` に置き換えコピーし、素材更新後の実機確認でも
 古いメニュー定義や同名動画が残らないようにする。
 
-スクワットの評価ルールは `PoseRuleLocalDataSource` が Bundle から読み込み、
-`PoseRuleEvaluator` が `knee_angle` / `hip_angle` をフェーズ条件と品質ルールに照合する。
-`ScaledPoseHelper` は既存の教師Pose/生徒Pose比較スコアを計算した後、角度指標が取得できる場合のみ
-ルール評価結果をスコアへ反映する。
+姿勢評価ルールは `ViewController` が録画メニュー確定時（`recordingMenuID` 決定後）に
+`PoseRuleLocalDataSource.loadRule(exerciseID:)` で1回だけ解決し、`recordingPoseRule` として保持する
+（`resourceNotFound` はルール未整備メニューとして無評価、`decodingFailed` / `loadingFailed` は警告ログを
+出したうえで無評価とする）。フレームごとに生成される `ScaledPoseHelper` へは解決済みの `ExerciseRule?` を
+そのまま渡し、`PoseRuleEvaluator` が `knee_angle` / `hip_angle` をフェーズ条件と品質ルールに照合する。
+`ScaledPoseHelper` は既存の教師Pose/生徒Pose比較スコアを計算した後、ルールが存在し角度指標が取得できる
+場合のみルール評価結果をスコアへ反映する（`squat` メニューのみ `squat_rule.json` が対応。`plank` / `pushup`
+は評価ルール未整備のため無評価のまま）。
 
 将来のリモート実装では `TrainingMenuRemoteDataSource` を追加し、
 `TrainingMenuRepository` の初期化時にデータソースを差し替えるだけで良い。

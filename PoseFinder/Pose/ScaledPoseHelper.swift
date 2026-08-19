@@ -10,7 +10,6 @@ import Foundation
 
 class ScaledPoseHelper {
     private static let poseRuleEvaluator = PoseRuleEvaluator()
-    private static let squatRule = try? PoseRuleLocalDataSource().loadRule(exerciseID: "squat_basic")
 
     var teacherPose = Pose()
     var scaledPose = Pose()
@@ -18,10 +17,12 @@ class ScaledPoseHelper {
     var teacherCenterOfGravity:CGPoint? = CGPoint()
     var studentCenterOfGravity:CGPoint? = CGPoint()
     var ratio = TeacherStudentRatio.getInstance()
-    
-    init (teacherPose: Pose,studentPose: Pose) {
+    let exerciseRule: ExerciseRule?
+
+    init (teacherPose: Pose, studentPose: Pose, exerciseRule: ExerciseRule?) {
         self.teacherPose = teacherPose;
         self.studentPose = studentPose;
+        self.exerciseRule = exerciseRule;
         //先生のグラビティを計算
         self.teacherCenterOfGravity = self.multiply(0.25, add(add(rawP("rSh"), rawP("lSh")),add(rawP("rHi"), rawP("lHi"))));
         print("teacherCenterOfGravity:",teacherCenterOfGravity)
@@ -452,7 +453,7 @@ class ScaledPoseHelper {
         scaledPose.confidence = teacherPose.confidence
         
         totalScore /= 14
-        totalScore = applySquatRuleScoreIfNeeded(baseScore: totalScore)
+        totalScore = applyRuleScoreIfNeeded(baseScore: totalScore)
         print("totalScore",totalScore)
     
         studentPose.score = totalScore
@@ -461,11 +462,11 @@ class ScaledPoseHelper {
         return (scaledPose,studentPose)
     }
 
-    /// スクワットルールで角度指標を評価し、既存スコアへ反映する。
+    /// メニューに対応するルールで角度指標を評価し、既存スコアへ反映する。
     /// - Parameter baseScore: 関節位置差から算出した既存スコア。
     /// - Returns: JSONルール評価を反映したスコア。評価不能時は既存スコア。
-    func applySquatRuleScoreIfNeeded(baseScore: Double) -> Double {
-        guard let rule = Self.squatRule,
+    func applyRuleScoreIfNeeded(baseScore: Double) -> Double {
+        guard let rule = exerciseRule,
               let metrics = squatRuleMetrics(from: studentPose) else {
             return baseScore
         }
