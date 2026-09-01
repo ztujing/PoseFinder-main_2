@@ -4,7 +4,7 @@
 - **Owner**: @tujing
 - **Related PLAN**: [PLAN-0021](plan.md)
 - **Scope**: BE(ロジック) | Docs
-- **Status**: In Progress
+- **Status**: Done
 
 ## 1. 準備 / セットアップ
 
@@ -35,11 +35,11 @@
 - [x] `xcodebuild build`（iphonesimulator）成功確認
 - [x] `xcodebuild build-for-testing`（iphonesimulator）成功確認（`PoseRuleResolver`のlegacyフォールバック対応・pbxproj登録変更なし後の再ビルドも成功、新規/既存テストのコンパイル確認）
 - [x] 既存ユニットテスト（TrainingMenu系・PoseRuleEvaluator系）のグリーン確認 — ユーザーがXcode上で実行（legacyフォールバック対応前の版）。`PoseFinderTests` 10件中、新規/既存の関連テスト（`ScaledPoseHelperTests` / `PoseRuleLocalDataSourceTests` / `PoseRuleResolverTests` / `PoseRuleEvaluatorTests`）はすべて成功。`poseReplayLoadBenchmark_recordsMedianForThreeRuns` のみ失敗したが、0010由来のタイミング依存ベンチマークで本タスクと無関係の既知の低速テスト（0020 impl-report §4に同様の記録あり）。
-- [ ] `PoseRuleResolverTests` 追加2件（legacyフォールバック関連）のXcode上での実行確認 — ユーザー側で実施が必要（ビルドは確認済み、実行は未確認）
-- [ ] 手動確認（実機/シミュレータ、ユーザー側で実施）
-  - [ ] squatメニュー録画でルール評価が従来どおり効くこと
-  - [ ] plank/pushupメニュー録画でルール評価によるスコア変化が発生しないこと
-  - [ ] `-UseLegacyUI` 起動でもスクワット評価が従来どおり効くこと
+- [x] `PoseRuleResolverTests` 追加2件（legacyフォールバック関連）のXcode上での実行確認 — 2026-09-01 ユーザーがXcode `Cmd+U`（実機 iPhone SE 3rd gen）で実行。`PoseRuleResolverTests` 6件（`testResolve_nilMenuID_withLegacyFallback_returnsFallbackRule` / `testResolve_nonNilMenuID_ignoresLegacyFallback` を含む）／`ScaledPoseHelperTests` 4件／`PoseRuleLocalDataSourceTests` 4件／`PoseRuleEvaluatorTests` 10件はすべて成功。全体は 39 passed / 2 failed で、失敗は `poseReplayLoadBenchmark_recordsMedianForThreeRuns`（0010由来のタイミング依存）と `PoseFinderUITests/testPoseSyncPlayback`（0007由来の実機で不安定なUIテスト）のみ。両失敗は 2026-08-19 の実行と同一で本タスクによるリグレッションではないことを確認済み。
+- [x] 手動確認（2026-09-01、実機 iPhone SE 3rd gen、`resolvePoseRuleForCurrentMenu()` で `v self.recordingMenuID` / `v self.usesLegacyDefaultPoseRule` / `v self.recordingPoseRule` を確認）
+  - [x] squatメニュー録画でルール評価が従来どおり効くこと — `recordingMenuID="squat"` / `usesLegacyDefaultPoseRule=false` / `recordingPoseRule` = `squat_basic` ルール（非nil、3 phases・qualityRules・scoring 一式ロード済み）
+  - [x] plank/pushupメニュー録画でルール評価によるスコア変化が発生しないこと — `recordingMenuID="plank"` / `"pushup"` いずれも `recordingPoseRule=nil`（評価スキップ）
+  - [x] `-UseLegacyUI` 起動でもスクワット評価が従来どおり効くこと — `recordingMenuID=nil` / `usesLegacyDefaultPoseRule=true` / `recordingPoseRule` = `squat_basic` ルール（フォールバック経由、非nil）
 
 ## 4. ドキュメント / レビュー準備
 
@@ -51,4 +51,4 @@
 
 - [ ] PR作成（ユーザー指示があった場合）
 - [ ] `impl-report.md` を `Done` に更新（別タスクとして実施）
-- [ ] フォローアップ課題の登録（`plank_rule.json` / `pushup_rule.json` 作成は別タスク候補として `docs/tasks/draft.md` へ）
+- [x] フォローアップ課題の登録（`plank_rule.json` / `pushup_rule.json` 作成は別タスク候補として `docs/tasks/draft.md` §10 へ記載、2026-09-01）

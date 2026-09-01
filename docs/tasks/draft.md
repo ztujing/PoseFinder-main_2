@@ -151,3 +151,13 @@
 - `pushup.mp4`（`~/Desktop/0001-0901.mp4`、30秒版）を追加し、`pushup-basic` ではなく既存慣習に合わせ `id: pushup` として登録した。文案は本ファイル §6 の `pushup-basic` 文案をそのまま流用した。
 - メニューは `squat` / `plank` / `pushup` の3件構成になった。
 - 詳細は `docs/tasks/0020-20260708-video-angle-pushup-menu/` を参照。
+
+## 10. 0021 フォローアップ候補（2026-09-01）
+
+- 0021 で姿勢評価ルールをメニュー別に解決する仕組み（`PoseRuleResolver`）を導入したが、`plank` / `pushup` のルールファイルは未整備のまま（`resourceNotFound` → 無評価）。
+- 次タスク候補: `plank_rule.json` / `pushup_rule.json` の新規作成。
+  - `plank`: 体幹の一直線保持（肩-腰-足首の角度）、腰の落ち/反りの検出。
+  - `pushup`: 肘角度のフェーズ判定、頭-足の一直線保持。
+  - `PoseRuleEvaluator` の既存スキーマ（phase / metrics / scoreMultiplier / feedbackMessages）をそのまま流用できるか、指標の追加が必要かを設計時に確認する。
+  - `ScaledPoseHelper.squatRuleMetrics(from:)` は膝角度・股関節角度のみ算出しているため、plank/pushup 向け指標の追加が必要。
+- 詳細は `docs/tasks/0021-20260819-menu-scoped-pose-rule/` を参照。
