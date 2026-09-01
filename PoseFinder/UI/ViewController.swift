@@ -787,6 +787,12 @@ class ViewController: UIViewController {
     var recordingMenuID: String?
     var recordingTeacherVersion: Int = 1
     var recordingTeacherVideoFileName: String?
+    /// `recordingMenuID` に対応する姿勢評価ルール。`resolvePoseRuleForCurrentMenu()` で1回だけ解決する。
+    var recordingPoseRule: ExerciseRule?
+    /// `-UseLegacyUI` のようにメニュー選択導線を経由せず `recordingMenuID` が未設定の場合に、
+    /// 姿勢評価ルールのみスクワット向けを既定値として使うかどうか。
+    /// 先生動画解決・体格補正キャッシュ等、`recordingMenuID` に依存する他の挙動には影響しない。
+    var usesLegacyDefaultPoseRule = false
     
     //teacherScaledPoseプロパティを追加
     var teacherPose: Pose = Pose()
@@ -818,6 +824,7 @@ class ViewController: UIViewController {
         configureStartTriggerUI()
         loadAutoStartSettings()
         applyResolvedRatioForCurrentMenu()
+        resolvePoseRuleForCurrentMenu()
         syncCalibrationCompletionFlag()
         setupAndBeginCapturingVideoFrames()
         setupAndBeginCapturingMovieFrames()
@@ -1227,7 +1234,7 @@ extension ViewController: VideoCaptureDelegate {
             
             let studentPose = builder.pose
             
-            let scaledPoseHelper = ScaledPoseHelper(teacherPose: self.teacherPose,studentPose: studentPose)
+            let scaledPoseHelper = ScaledPoseHelper(teacherPose: self.teacherPose, studentPose: studentPose, exerciseRule: self.recordingPoseRule)
             var (teacherScaledPose,scoredStudentPose) = scaledPoseHelper.getScaledPose()
 
             if self.isRecordingSessionActive {
@@ -1295,7 +1302,7 @@ extension ViewController: PoseNetDelegate {
             
             let studentPose = poses[0]
             
-            let scaledPoseHelper = ScaledPoseHelper(teacherPose: self.teacherPose,studentPose: studentPose)
+            let scaledPoseHelper = ScaledPoseHelper(teacherPose: self.teacherPose, studentPose: studentPose, exerciseRule: self.recordingPoseRule)
             var (teacherScaledPose,scoredStudentPose) = scaledPoseHelper.getScaledPose()
             
             
@@ -1822,6 +1829,17 @@ private extension ViewController {
         case .fallbackToDefault:
             bodyRatioStatusLabel.text = "体格補正: 未設定（既定値を使用）\n\(ratioSummary)"
         }
+    }
+
+    /// `recordingMenuID` に対応する姿勢評価ルールを1回だけ解決し、`recordingPoseRule` に保持する。
+    /// 解決ロジック自体は `PoseRuleResolver` に切り出してある。
+    /// `usesLegacyDefaultPoseRule` が有効かつ `recordingMenuID` が未設定の場合のみ、
+    /// スクワット向けルールをフォールバックとして使う。
+    func resolvePoseRuleForCurrentMenu() {
+        recordingPoseRule = PoseRuleResolver().resolve(
+            menuID: recordingMenuID,
+            legacyFallbackMenuID: usesLegacyDefaultPoseRule ? "squat" : nil
+        )
     }
 
     func applyResolvedRatioForCurrentMenu() {

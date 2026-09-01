@@ -59,6 +59,7 @@
 		BB19CC22DD33EE44FF550001 /* PoseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB19CC22DD33EE44FF550002 /* PoseRule.swift */; };
 		BB19CC22DD33EE44FF550003 /* PoseRuleLocalDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB19CC22DD33EE44FF550004 /* PoseRuleLocalDataSource.swift */; };
 		BB19CC22DD33EE44FF550005 /* PoseRuleEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB19CC22DD33EE44FF550006 /* PoseRuleEvaluator.swift */; };
+		BB19CC22DD33EE44FF550008 /* PoseRuleResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB19CC22DD33EE44FF550009 /* PoseRuleResolver.swift */; };
 		C1C2C3C4C5C6C7C8C9C0C1C2C3C4C5C6 /* TrainingMenuDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A2A3A4A5A6A7A8A9A0A1A2A3A4A5A6 /* TrainingMenuDataSource.swift */; };
 		CF90E5208A6B4F179A6B18B72B24EE71 /* SessionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B098060BB12417C812BAD4C43AFCCFB /* SessionListView.swift */; };
 		D0DA96B338604E93956A8BA3F044D887 /* RecordingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93431309D16045759AEA652082E99BFF /* RecordingSession.swift */; };
@@ -146,6 +147,7 @@
 		BB19CC22DD33EE44FF550002 /* PoseRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseRule.swift; sourceTree = "<group>"; };
 		BB19CC22DD33EE44FF550004 /* PoseRuleLocalDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseRuleLocalDataSource.swift; sourceTree = "<group>"; };
 		BB19CC22DD33EE44FF550006 /* PoseRuleEvaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseRuleEvaluator.swift; sourceTree = "<group>"; };
+		BB19CC22DD33EE44FF550009 /* PoseRuleResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseRuleResolver.swift; sourceTree = "<group>"; };
 		BCF56163A4BB4370BE512C3114683257 /* RecordingSessionContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSessionContainerView.swift; sourceTree = "<group>"; };
 		BEE6CF152B804A05BF905D20 /* SampleCode.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = SampleCode.xcconfig; path = Configuration/SampleCode.xcconfig; sourceTree = "<group>"; };
 		C2C1D871D9E848BF8FE2CBF0ACE18169 /* TrainingMenuDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingMenuDetailView.swift; sourceTree = "<group>"; };
@@ -393,6 +395,7 @@
 			isa = PBXGroup;
 			children = (
 				BB19CC22DD33EE44FF550006 /* PoseRuleEvaluator.swift */,
+				BB19CC22DD33EE44FF550009 /* PoseRuleResolver.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -711,6 +714,7 @@
 				7E1E1A8AAD5A45D996F2A8D4A95567AC /* SessionDetailView.swift in Sources */,
 				DAFDC77DF896442F9B7DEE038684A78A /* PosePreviewView.swift in Sources */,
 				BB19CC22DD33EE44FF550005 /* PoseRuleEvaluator.swift in Sources */,
+				BB19CC22DD33EE44FF550008 /* PoseRuleResolver.swift in Sources */,
 				4A2D23B222BB70E400494C55 /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
